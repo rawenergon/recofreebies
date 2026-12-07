@@ -17,10 +17,26 @@
   const galleryTabs = document.querySelectorAll('.gallery-tab');
   const aspectPills = document.querySelectorAll('.aspect-pill');
 
+  // Hero inline search UI elements
+  const heroInner = document.getElementById('hero-inner');
+  const heroTitle = document.getElementById('hero-title');
+  const heroDefaultMeta = document.getElementById('hero-default-meta');
+  const heroScrollBtn = document.getElementById('hero-scroll-btn');
+  const heroSearchKbd = document.getElementById('hero-search-kbd');
+  const heroSearchClearInline = document.getElementById('hero-search-clear-inline');
+  const heroSearchResults = document.getElementById('hero-search-results');
+  const heroSearchGrid = document.getElementById('hero-search-grid');
+  const searchTabRelevant = document.getElementById('search-tab-relevant');
+  const searchTabSimilar = document.getElementById('search-tab-similar');
+  const searchRelevantCount = document.getElementById('search-relevant-count');
+  const searchSimilarCount = document.getElementById('search-similar-count');
+  const heroSearchClearBtn = document.getElementById('hero-search-clear-btn');
+
   let allWallpapers = [];
   let activeCategory = 'all';
   let activeAspect = 'all';
   let searchQuery = '';
+  let searchTabMode = 'relevant';
 
   function formatBytes(bytes) {
     if (!bytes) return '';
@@ -164,10 +180,133 @@
     });
   });
 
+  function buildSearchCard(w) {
+    const card = document.createElement('article');
+    card.className = 'rounded-xl overflow-hidden bg-[#14111B]/95 border border-white/10 hover:border-white/25 transition-all cursor-pointer group flex flex-col';
+    const resText = w.width && w.height ? `${w.width} × ${w.height}` : 'Original';
+
+    card.innerHTML = `
+      <div class="relative h-36 w-full overflow-hidden bg-black/50">
+        <img src="${escapeHtml(w.url)}" alt="${escapeHtml(w.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]">
+      </div>
+      <div class="p-3.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-title text-[14px] font-medium text-white truncate">${escapeHtml(w.title)}</h3>
+          <p class="font-body text-[12px] text-zinc-400 capitalize truncate">${escapeHtml(w.category || 'wallpaper')} · ${escapeHtml(resText)}</p>
+        </div>
+        <a href="/api/wallpapers/${encodeURIComponent(w.id)}/download" aria-label="Download ${escapeHtml(w.title)}" class="pin-download-btn p-2 rounded-full bg-white/10 text-zinc-200 hover:bg-dark-primary hover:text-dark-on-primary transition-colors shrink-0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
+            <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
+          </svg>
+        </a>
+      </div>
+    `;
+
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('.pin-download-btn')) return;
+      openPreviewModal(w);
+    });
+
+    return card;
+  }
+
+  function updateSearchTabsUI() {
+    if (!searchTabRelevant || !searchTabSimilar) return;
+    if (searchTabMode === 'relevant') {
+      searchTabRelevant.className = 'px-3 py-1 rounded-md bg-white/15 text-white font-label text-[12px] transition-colors';
+      searchTabSimilar.className = 'px-3 py-1 rounded-md text-zinc-400 hover:text-white font-label text-[12px] transition-colors';
+    } else {
+      searchTabSimilar.className = 'px-3 py-1 rounded-md bg-white/15 text-white font-label text-[12px] transition-colors';
+      searchTabRelevant.className = 'px-3 py-1 rounded-md text-zinc-400 hover:text-white font-label text-[12px] transition-colors';
+    }
+  }
+
+  function renderHeroSearch() {
+    const isSearching = searchQuery.length > 0;
+
+    if (heroInner) {
+      heroInner.classList.toggle('justify-center', !isSearching);
+      heroInner.classList.toggle('justify-start', isSearching);
+      heroInner.classList.toggle('pt-12', isSearching);
+    }
+    if (heroTitle) heroTitle.classList.toggle('hidden', isSearching);
+    if (heroDefaultMeta) heroDefaultMeta.classList.toggle('hidden', isSearching);
+    if (heroScrollBtn) heroScrollBtn.classList.toggle('hidden', isSearching);
+    if (heroSearchKbd) heroSearchKbd.classList.toggle('hidden', isSearching);
+    if (heroSearchClearInline) {
+      heroSearchClearInline.classList.toggle('hidden', !isSearching);
+      heroSearchClearInline.classList.toggle('inline-flex', isSearching);
+    }
+    if (heroSearchResults) {
+      heroSearchResults.classList.toggle('hidden', !isSearching);
+      heroSearchResults.classList.toggle('flex', isSearching);
+    }
+
+    if (!isSearching || !heroSearchGrid) return;
+
+    const relevant = allWallpapers.filter((w) => {
+      const title = (w.title || '').toLowerCase();
+      const cat = (w.category || '').toLowerCase();
+      const asp = (w.aspect || '').toLowerCase();
+      return title.includes(searchQuery) || cat.includes(searchQuery) || asp.includes(searchQuery);
+    });
+
+    const relevantIds = new Set(relevant.map((w) => w.id));
+    const relevantCats = new Set(relevant.map((w) => (w.category || '').toLowerCase()));
+
+    let similar = allWallpapers.filter(
+      (w) => !relevantIds.has(w.id) && relevantCats.has((w.category || '').toLowerCase())
+    );
+    if (similar.length === 0) {
+      similar = allWallpapers.filter((w) => !relevantIds.has(w.id));
+    }
+
+    if (searchRelevantCount) searchRelevantCount.textContent = String(relevant.length);
+    if (searchSimilarCount) searchSimilarCount.textContent = String(similar.length);
+
+    if (relevant.length === 0 && searchTabMode === 'relevant') {
+      searchTabMode = 'similar';
+    }
+    updateSearchTabsUI();
+
+    const listToShow = searchTabMode === 'relevant' ? relevant : similar;
+    heroSearchGrid.innerHTML = '';
+    listToShow.forEach((w) => {
+      heroSearchGrid.appendChild(buildSearchCard(w));
+    });
+  }
+
+  function clearSearch() {
+    searchQuery = '';
+    searchTabMode = 'relevant';
+    if (gallerySearch) gallerySearch.value = '';
+    renderHeroSearch();
+    renderGallery();
+  }
+
   if (gallerySearch) {
     gallerySearch.addEventListener('input', function () {
       searchQuery = gallerySearch.value.trim().toLowerCase();
+      searchTabMode = 'relevant';
+      renderHeroSearch();
       renderGallery();
+    });
+  }
+
+  if (heroSearchClearInline) heroSearchClearInline.addEventListener('click', clearSearch);
+  if (heroSearchClearBtn) heroSearchClearBtn.addEventListener('click', clearSearch);
+
+  if (searchTabRelevant) {
+    searchTabRelevant.addEventListener('click', function () {
+      searchTabMode = 'relevant';
+      renderHeroSearch();
+    });
+  }
+  if (searchTabSimilar) {
+    searchTabSimilar.addEventListener('click', function () {
+      searchTabMode = 'similar';
+      renderHeroSearch();
     });
   }
 
@@ -210,7 +349,13 @@
     });
   }
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closePreviewModal();
+    if (e.key === 'Escape') {
+      if (previewModal && !previewModal.classList.contains('hidden')) {
+        closePreviewModal();
+      } else if (searchQuery) {
+        clearSearch();
+      }
+    }
     if (e.key === '/' && gallerySearch && document.activeElement !== gallerySearch) {
       e.preventDefault();
       gallerySearch.focus();

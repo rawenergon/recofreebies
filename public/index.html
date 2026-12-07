@@ -102,56 +102,86 @@ globalThis.tailwind.config = {
       <div class="absolute inset-0 bg-cover bg-center pointer-events-none" style="background-image: url('/hero-bg.png');"></div>
       <div class="absolute inset-0 pointer-events-none bg-black/50 dark:bg-black/55" style="background-image: radial-gradient(ellipse 80% 60% at 50% 105%, rgba(124, 58, 237, 0.30), rgba(16, 13, 22, 0.68) 60%, rgba(16, 13, 22, 0.40) 100%);"></div>
 
-      <div class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-gutter-md py-16 flex flex-col items-center justify-center text-center gap-6">
-        <h1 class="font-display text-display-lg-mobile md:text-[56px] md:leading-[64px] tracking-tight text-white text-balance">
+      <div id="hero-inner" class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-gutter-md py-16 flex flex-col items-center justify-center text-center gap-6 transition-all duration-200">
+        <h1 id="hero-title" class="font-display text-display-lg-mobile md:text-[56px] md:leading-[64px] tracking-tight text-white text-balance">
           Find Best Images
         </h1>
 
-        <!-- Centered Search Bar with '/' shortcut badge -->
+        <!-- Centered Search Bar with '/' shortcut & 'clear' button -->
         <div class="w-full max-w-xl relative">
-          <input id="gallery-search" type="search" placeholder="halftone, gradients, 4K, mobile..." class="w-full rounded-xl bg-light-surface-container-low/90 dark:bg-dark-surface-container-low/90 border border-light-outline-variant dark:border-white/10 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-zinc-500 font-body text-body-lg pl-4 pr-12 py-3.5 shadow-lg focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
-          <kbd class="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-sm bg-light-surface-container-high dark:bg-white/10 border border-light-outline-variant dark:border-white/10 font-code text-code-md text-light-on-surface-variant dark:text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
+          <input id="gallery-search" type="search" placeholder="halftone, gradients, 4K, mobile..." class="w-full rounded-xl bg-light-surface-container-low/90 dark:bg-dark-surface-container-low/90 border border-light-outline-variant dark:border-white/10 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-zinc-500 font-body text-body-lg pl-4 pr-20 py-3.5 shadow-lg focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+          <button id="hero-search-clear-inline" type="button" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-sm font-label text-[12px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white absolute right-3 top-1/2 -translate-y-1/2 transition-colors">
+            <span>clear</span>
+            <kbd class="inline-flex items-center justify-center w-5 h-5 rounded-sm bg-light-surface-container-high dark:bg-white/10 border border-light-outline-variant dark:border-white/10 font-code text-[11px]">↵</kbd>
+          </button>
+          <kbd id="hero-search-kbd" class="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-sm bg-light-surface-container-high dark:bg-white/10 border border-light-outline-variant dark:border-white/10 font-code text-code-md text-light-on-surface-variant dark:text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
         </div>
 
-        <!-- Real Stats Row (Views + Wallpapers) -->
-        <div class="flex flex-wrap items-center justify-center gap-5 text-[13px] text-zinc-300">
-          <span class="inline-flex items-center gap-1.5 tabular-nums">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-dark-primary" aria-hidden="true">
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <span id="site-views-count">—</span> views
-          </span>
+        <!-- Default Hero Stats & Sponsors (hidden while searching) -->
+        <div id="hero-default-meta" class="w-full flex flex-col items-center gap-6">
+          <!-- Real Stats Row (Views + Wallpapers) -->
+          <div class="flex flex-wrap items-center justify-center gap-5 text-[13px] text-zinc-300">
+            <span class="inline-flex items-center gap-1.5 tabular-nums">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-dark-primary" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <span id="site-views-count">—</span> views
+            </span>
 
-          <span class="inline-flex items-center gap-1.5 tabular-nums">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-dark-primary" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <path d="m21 15-5-5L5 21"></path>
-            </svg>
-            <span id="site-wallpapers-count">—</span> wallpapers
-          </span>
+            <span class="inline-flex items-center gap-1.5 tabular-nums">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-dark-primary" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+              </svg>
+              <span id="site-wallpapers-count">—</span> wallpapers
+            </span>
+          </div>
+
+          <!-- 4-Slot Dashed Skeleton Sponsor Strip -->
+          <div class="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 border-y border-dashed border-white/20 divide-x divide-dashed divide-white/20">
+            <a href="mailto:devadibxr@gmail.com?subject=Sponsor%20Freebise" class="h-12 flex items-center justify-center font-body text-[12px] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors">
+              + sponsor
+            </a>
+            <a href="mailto:devadibxr@gmail.com?subject=Sponsor%20Freebise" class="h-12 flex items-center justify-center font-body text-[12px] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors">
+              + sponsor
+            </a>
+            <a href="mailto:devadibxr@gmail.com?subject=Sponsor%20Freebise" class="h-12 flex items-center justify-center font-body text-[12px] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors border-t sm:border-t-0 border-dashed border-white/20">
+              + sponsor
+            </a>
+            <a href="mailto:devadibxr@gmail.com?subject=Sponsor%20Freebise" class="h-12 flex items-center justify-center font-body text-[12px] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors border-t sm:border-t-0 border-dashed border-white/20">
+              + sponsor
+            </a>
+          </div>
         </div>
 
-        <!-- 4-Slot Dashed Skeleton Sponsor Strip -->
-        <div class="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 border-y border-dashed border-white/20 divide-x divide-dashed divide-white/20">
-          <a href="mailto:devadibxr@gmail.com?subject=Sponsor%20Freebise" class="h-12 flex items-center justify-center font-body text-[12px] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors">
-            + sponsor
-          </a>
-          <a href="mailto:devadibxr@gmail.com?subject=Sponsor%20Freebise" class="h-12 flex items-center justify-center font-body text-[12px] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors">
-            + sponsor
-          </a>
-          <a href="mailto:devadibxr@gmail.com?subject=Sponsor%20Freebise" class="h-12 flex items-center justify-center font-body text-[12px] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors border-t sm:border-t-0 border-dashed border-white/20">
-            + sponsor
-          </a>
-          <a href="mailto:devadibxr@gmail.com?subject=Sponsor%20Freebise" class="h-12 flex items-center justify-center font-body text-[12px] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors border-t sm:border-t-0 border-dashed border-white/20">
-            + sponsor
-          </a>
+        <!-- Inline Search Results View (shown while searching, keeps hero background) -->
+        <div id="hero-search-results" class="hidden w-full max-w-4xl flex-col gap-5 text-left">
+          <div class="flex items-center justify-between gap-4">
+            <div class="inline-flex items-center gap-1.5 p-1 rounded-lg bg-black/45 border border-white/10 backdrop-blur-sm">
+              <button id="search-tab-relevant" type="button" class="px-3 py-1 rounded-md bg-white/15 text-white font-label text-[12px] transition-colors">
+                Relevant <span id="search-relevant-count" class="ml-1 text-white/70 tabular-nums">0</span>
+              </button>
+              <button id="search-tab-similar" type="button" class="px-3 py-1 rounded-md text-zinc-400 hover:text-white font-label text-[12px] transition-colors">
+                Similar <span id="search-similar-count" class="ml-1 text-zinc-500 tabular-nums">0</span>
+              </button>
+            </div>
+
+            <button id="hero-search-clear-btn" type="button" class="inline-flex items-center gap-1.5 font-label text-[12px] text-zinc-300 hover:text-white transition-colors">
+              <span>×</span>
+              <span>Clear</span>
+            </button>
+          </div>
+
+          <div id="hero-search-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Matching search cards injected here -->
+          </div>
         </div>
       </div>
 
       <!-- Minimal Scroll to Explore Button -->
-      <a href="#gallery" class="relative z-10 mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 backdrop-blur-sm font-label text-[12px] text-white/75 hover:text-white transition-all">
+      <a id="hero-scroll-btn" href="#gallery" class="relative z-10 mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 backdrop-blur-sm font-label text-[12px] text-white/75 hover:text-white transition-all">
         <span>Scroll to explore</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 5v14M19 12l-7 7-7-7"></path>
