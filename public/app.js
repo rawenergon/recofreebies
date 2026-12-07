@@ -8,13 +8,14 @@
   syncDeviceTheme(colorSchemeQuery);
   colorSchemeQuery.addEventListener('change', syncDeviceTheme);
 
-  // Tactile Sound Effects (keycap, pebble, tink)
+  // Tactile Sound Effects (keycap, pebble, tink) — pre-fetched immediately for zero-delay playback
   const soundFiles = {
     keycap: '/sounds/keycap.wav',
     pebble: '/sounds/pebble.wav',
     tink: '/sounds/tink.wav',
   };
   let audioCtx = null;
+  const rawBuffers = {};
   const decodedBuffers = {};
 
   function getAudioCtx() {
@@ -28,17 +29,33 @@
     return audioCtx;
   }
 
-  async function preloadSound(name) {
+  async function decodeBufferedSound(name) {
     const ctx = getAudioCtx();
-    if (!ctx || decodedBuffers[name]) return;
+    if (!ctx || decodedBuffers[name] || !rawBuffers[name]) return;
     try {
-      const res = await fetch(soundFiles[name]);
-      const arr = await res.arrayBuffer();
-      decodedBuffers[name] = await ctx.decodeAudioData(arr);
+      decodedBuffers[name] = await ctx.decodeAudioData(rawBuffers[name].slice(0));
     } catch {
       // Fallback handled in playSound
     }
   }
+
+  // Fetch raw WAV bytes right away on load so first interaction has zero network lag
+  Object.keys(soundFiles).forEach(function (name) {
+    fetch(soundFiles[name])
+      .then(function (r) { return r.arrayBuffer(); })
+      .then(function (buf) {
+        rawBuffers[name] = buf;
+        if (audioCtx) decodeBufferedSound(name);
+      })
+      .catch(function () {});
+  });
+
+  function warmAudio() {
+    getAudioCtx();
+    Object.keys(soundFiles).forEach(decodeBufferedSound);
+  }
+  window.addEventListener('pointerdown', warmAudio, { once: true, passive: true });
+  window.addEventListener('keydown', warmAudio, { once: true, passive: true });
 
   function playSound(name) {
     const url = soundFiles[name];
@@ -51,7 +68,7 @@
       src.start(0);
       return;
     }
-    preloadSound(name);
+    decodeBufferedSound(name);
     try {
       const audio = new Audio(url);
       audio.volume = 0.7;
@@ -60,11 +77,6 @@
       // Ignore autoplay blocks
     }
   }
-
-  ['keycap', 'pebble', 'tink'].forEach(function (name) {
-    const a = new Audio(soundFiles[name]);
-    a.preload = 'auto';
-  });
 
   const masonryGrid = document.getElementById('masonry-grid');
   const emptyState = document.getElementById('empty-state');
@@ -116,10 +128,20 @@
 
     const resText = w.width && w.height ? `${w.width} × ${w.height}` : 'Original';
 
+    const aspectHints = {
+      desktop: 'aspect-video',
+      portrait: 'aspect-[4/5]',
+      mobile: 'aspect-[9/16]',
+      square: 'aspect-square',
+      pfp: 'aspect-square',
+    };
+    const ratioClass = aspectHints[(w.aspect || '').toLowerCase()] || 'aspect-[4/3]';
+
     card.innerHTML = `
-      <div class="relative overflow-hidden bg-dark-surface-container-lowest">
-        <img src="${escapeHtml(w.url)}" alt="${escapeHtml(w.title)}" loading="lazy" class="w-full h-auto block object-cover transition-transform duration-300 group-hover:scale-[1.03]">
-        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-start justify-between p-3">
+      <div class="relative overflow-hidden bg-light-surface-container-high dark:bg-dark-surface-container-high ${ratioClass}">
+        <div class="img-skeleton absolute inset-0 animate-pulse bg-light-surface-container-highest dark:bg-dark-surface-container-highest"></div>
+        <img src="${escapeHtml(w.url)}" alt="${escapeHtml(w.title)}" loading="lazy" class="relative z-10 w-full h-full block object-cover opacity-0 transition-all duration-300 group-hover:scale-[1.03]">
+        <div class="absolute inset-0 z-20 bg-gradient-to-t from-black/60 via-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-start justify-between p-3">
           <span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm font-code text-code-md text-white">${escapeHtml(resText)}</span>
           <span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm font-label text-label-sm text-white capitalize">${escapeHtml(w.category || 'wallpaper')}</span>
         </div>
@@ -134,6 +156,21 @@
         </a>
       </div>
     `;
+
+    const imgEl = card.querySelector('img');
+    const skelEl = card.querySelector('.img-skeleton');
+    if (imgEl) {
+      const reveal = function () {
+        imgEl.classList.remove('opacity-0');
+        if (skelEl) skelEl.remove();
+      };
+      if (imgEl.complete) {
+        reveal();
+      } else {
+        imgEl.addEventListener('load', reveal, { once: true });
+        imgEl.addEventListener('error', reveal, { once: true });
+      }
+    }
 
     card.addEventListener('click', function (e) {
       if (e.target.closest('.pin-download-btn')) {
@@ -196,7 +233,24 @@
     }
   }
 
+  function showGallerySkeletons() {
+    if (!masonryGrid) return;
+    const heights = ['aspect-video', 'aspect-[4/5]', 'aspect-[9/16]', 'aspect-square', 'aspect-[4/5]', 'aspect-video', 'aspect-square', 'aspect-[9/16]'];
+    masonryGrid.innerHTML = heights
+      .map(function (ratio) {
+        return `<div class="break-inside-avoid mb-5 rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 animate-pulse">
+          <div class="w-full ${ratio} bg-light-surface-container-highest dark:bg-dark-surface-container-highest"></div>
+          <div class="px-3.5 py-3 flex items-center justify-between gap-2">
+            <div class="h-4 w-28 rounded bg-light-surface-container-highest dark:bg-dark-surface-container-highest"></div>
+            <div class="w-8 h-8 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest"></div>
+          </div>
+        </div>`;
+      })
+      .join('');
+  }
+
   async function loadWallpapers() {
+    showGallerySkeletons();
     try {
       const res = await fetch('/api/wallpapers');
       if (!res.ok) return;
@@ -260,6 +314,21 @@
         </a>
       </div>
     `;
+
+    const imgEl = card.querySelector('img');
+    const skelEl = card.querySelector('.img-skeleton');
+    if (imgEl) {
+      const reveal = function () {
+        imgEl.classList.remove('opacity-0');
+        if (skelEl) skelEl.remove();
+      };
+      if (imgEl.complete) {
+        reveal();
+      } else {
+        imgEl.addEventListener('load', reveal, { once: true });
+        imgEl.addEventListener('error', reveal, { once: true });
+      }
+    }
 
     card.addEventListener('click', function (e) {
       if (e.target.closest('.pin-download-btn')) return;
@@ -343,11 +412,16 @@
     renderGallery();
   }
 
+  const IGNORED_KEYS = new Set([
+    'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape', 'Enter',
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown',
+  ]);
+
   if (gallerySearch) {
     gallerySearch.addEventListener('keydown', function (e) {
-      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-        playSound('keycap');
-      }
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || IGNORED_KEYS.has(e.key)) return;
+      if ((e.key === 'Backspace' || e.key === 'Delete') && gallerySearch.value.length === 0) return;
+      playSound('keycap');
     });
     gallerySearch.addEventListener('input', function () {
       searchQuery = gallerySearch.value.trim().toLowerCase();
