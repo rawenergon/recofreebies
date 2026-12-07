@@ -17,7 +17,78 @@ const VIEWS_PATH = path.join(DATA_DIR, 'views.json');
 
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif']);
 const ALLOWED_MIMES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/avif']);
+const GITHUB_REPO = process.env.GITHUB_REPO || 'rawenergon/recofreebies';
+const GITHUB_DB_FILE = 'data/wallpapers.json';
 let memoryViews = 1;
+
+async function readCatalogOnline() {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return null;
+  const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_DB_FILE}?t=${Date.now()}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'Freebise/1.0',
+    },
+    cache: 'no-store',
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const decoded = Buffer.from(data.content || '', 'base64').toString('utf8');
+  const items = JSON.parse(decoded);
+  return { items: Array.isArray(items) ? items : [], sha: data.sha };
+}
+
+async function writeCatalogOnline(items, message, knownSha) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return false;
+  let sha = knownSha;
+  if (!sha) {
+    const current = await readCatalogOnline();
+    sha = current && current.sha;
+  }
+  const contentB64 = Buffer.from(JSON.stringify(items, null, 2) + '\n', 'utf8').toString('base64');
+  const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_DB_FILE}`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json',
+      'User-Agent': 'Freebise/1.0',
+    },
+    body: JSON.stringify({
+      message: message || 'chore: update wallpapers catalog',
+      content: contentB64,
+      sha,
+    }),
+  });
+  return res.ok;
+}
+
+async function getCatalog() {
+  if (process.env.GITHUB_TOKEN) {
+    try {
+      const online = await readCatalogOnline();
+      if (online) return online.items;
+    } catch {
+      // Fallback to bundled catalog on transient GitHub error
+    }
+  }
+  return syncWallpapersCatalog();
+}
+
+async function saveCatalog(items, message) {
+  const localOk = writeWallpapers(items);
+  if (process.env.GITHUB_TOKEN) {
+    try {
+      const onlineOk = await writeCatalogOnline(items, message);
+      return onlineOk || localOk;
+    } catch {
+      return localOk;
+    }
+  }
+  return localOk;
+}
 
 function ensureDir(dir) {
   try {
@@ -168,9 +239,15 @@ app.get('/upload', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'upload.html'));
 });
 
-app.get('/api/health', (_req, res) => {
-  const items = syncWallpapersCatalog();
-  res.json({ ok: true, count: items.length, views: readViews(), cdnEnabled: Boolean(process.env.HACKCLUB_CDN_KEY) });
+app.get('/api/health', async (_req, res) => {
+  const items = await getCatalog();
+  res.json({
+    ok: true,
+    count: items.length,
+    views: readViews(),
+    cdnEnabled: Boolean(process.env.HACKCLUB_CDN_KEY),
+    onlineDbEnabled: Boolean(process.env.GITHUB_TOKEN),
+  });
 });
 
 app.get('/api/views', (_req, res) => {
@@ -182,12 +259,12 @@ app.post('/api/views', (_req, res) => {
   res.json({ views });
 });
 
-app.get('/api/wallpapers', (req, res) => {
+app.get('/api/wallpapers', async (req, res) => {
   const category = (req.query.category || '').toString().trim().toLowerCase();
   const aspect = (req.query.aspect || '').toString().trim().toLowerCase();
   const q = (req.query.q || '').toString().trim().toLowerCase();
 
-  let items = syncWallpapersCatalog();
+  let items = await getCatalog();
 
   if (category && category !== 'all') {
     items = items.filter((w) => (w.category || '').toLowerCase() === category);
@@ -260,9 +337,9 @@ app.post('/api/upload', upload.single('wallpaper'), async (req, res) => {
       createdAt: new Date().toISOString(),
     };
 
-    const items = syncWallpapersCatalog();
+    const items = await getCatalog();
     items.unshift(entry);
-    const persisted = writeWallpapers(items);
+    const persisted = await saveCatalog(items, `feat: publish wallpaper "${entry.title}"`);
 
     return res.status(201).json({ wallpaper: entry, persisted });
   } catch (err) {
@@ -270,7 +347,7 @@ app.post('/api/upload', upload.single('wallpaper'), async (req, res) => {
   }
 });
 
-app.post('/api/wallpapers/url', (req, res) => {
+app.post('/api/wallpapers/url', async (req, res) => {
   const url = (req.body.url || '').toString().trim();
   if (!/^https?:\/\//i.test(url)) {
     return res.status(400).json({ error: 'Valid https:// image URL is required.' });
@@ -299,22 +376,22 @@ app.post('/api/wallpapers/url', (req, res) => {
     createdAt: new Date().toISOString(),
   };
 
-  const items = syncWallpapersCatalog();
+  const items = await getCatalog();
   items.unshift(entry);
-  const persisted = writeWallpapers(items);
+  const persisted = await saveCatalog(items, `feat: add wallpaper "${entry.title}"`);
 
   return res.status(201).json({ wallpaper: entry, persisted });
 });
 
-app.delete('/api/wallpapers/:id', (req, res) => {
-  const items = syncWallpapersCatalog();
+app.delete('/api/wallpapers/:id', async (req, res) => {
+  const items = await getCatalog();
   const idx = items.findIndex((w) => w.id === req.params.id);
   if (idx === -1) {
     return res.status(404).json({ error: 'Wallpaper not found.' });
   }
 
   const [removed] = items.splice(idx, 1);
-  const persisted = writeWallpapers(items);
+  const persisted = await saveCatalog(items, `chore: remove wallpaper "${removed.title || removed.id}"`);
 
   if (removed.filename) {
     const filePath = path.join(WALLPAPERS_DIR, path.basename(removed.filename));
@@ -328,8 +405,8 @@ app.delete('/api/wallpapers/:id', (req, res) => {
   return res.json({ ok: true, id: removed.id, persisted });
 });
 
-app.get('/api/wallpapers/:id/download', (req, res) => {
-  const items = syncWallpapersCatalog();
+app.get('/api/wallpapers/:id/download', async (req, res) => {
+  const items = await getCatalog();
   const item = items.find((w) => w.id === req.params.id);
   if (!item) {
     return res.status(404).json({ error: 'Wallpaper not found.' });

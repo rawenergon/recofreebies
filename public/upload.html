@@ -194,9 +194,11 @@
         try {
           const res = await fetch('/api/health');
           const data = await res.json();
-          cdnStatusText.textContent = data.cdnEnabled
-            ? 'Connected to Hack Club CDN'
-            : 'Local storage mode (set HACKCLUB_CDN_KEY for Hack Club CDN)';
+          cdnStatusText.textContent = data.cdnEnabled && data.onlineDbEnabled
+            ? 'Connected to Hack Club CDN + Live Online DB'
+            : data.cdnEnabled
+              ? 'Connected to Hack Club CDN (local JSON)'
+              : 'Local storage mode';
         } catch {
           cdnStatusText.textContent = 'Storage status unavailable';
         }
