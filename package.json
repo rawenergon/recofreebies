@@ -1,0 +1,13 @@
+{
+  "name": "freebis",
+  "version": "1.0.0",
+  "description": "Freebise — Free Gradients, Background Studio & 4K Wallpaper Upload/Download App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

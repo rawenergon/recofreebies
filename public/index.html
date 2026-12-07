@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freebise — Find Best Wallpapers &amp; Halftone Backgrounds</title>
+  <meta name="description" content="Freebise is a curated Pinterest-style gallery of high-resolution 4K wallpapers, halftone dot textures, gradients, and PFP backgrounds. Free to preview and download with no signup.">
+  <meta property="og:title" content="Freebise — Find Best Wallpapers &amp; Halftone Backgrounds">
+  <meta property="og:description" content="Curated high-resolution 4K wallpapers, halftone backgrounds, and gradients for desktop, mobile, and PFP. Free lossless PNG downloads.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>
+    (function () {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      document.documentElement.classList.toggle('dark', mq.matches);
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-background': '#FEF7FF',
+        'light-surface': '#FEF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F3EBFA',
+        'light-surface-container-high': '#EDE5F4',
+        'light-surface-container-highest': '#E8DFEE',
+        'light-on-surface': '#1D1A24',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline-variant': '#CCC3D8',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-background': '#15121B',
+        'dark-surface': '#15121B',
+        'dark-surface-container-lowest': '#100D16',
+        'dark-surface-container-low': '#1D1A24',
+        'dark-surface-container': '#221E28',
+        'dark-surface-container-high': '#2C2833',
+        'dark-surface-container-highest': '#37333E',
+        'dark-on-surface': '#E8DFEE',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline-variant': '#4A4455',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Metrophobic"', 'sans-serif'],
+        'headline': ['"Metrophobic"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'code': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Metrophobic&display=swap" rel="stylesheet">
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-40 border-b border-light-outline-variant/60 dark:border-white/[0.08] bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md">
+      <div class="max-w-[1440px] mx-auto px-gutter-md md:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-sm">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0">
+            <rect x="2" y="2" width="24" height="24" rx="8" fill="#7C3AED"></rect>
+            <path d="M9.5 19.5V10.5C9.5 9.11929 10.6193 8 12 8H19" stroke="#EDE0FF" stroke-width="2.4" stroke-linecap="round"></path>
+            <path d="M9.5 14H16.5" stroke="#D2BBFF" stroke-width="2.4" stroke-linecap="round"></path>
+            <circle cx="18.5" cy="18.5" r="2.2" fill="#FFB784"></circle>
+          </svg>
+          <span class="font-title text-title-lg text-light-on-surface dark:text-white">Freebise</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-6">
+          <a href="#gallery" class="font-label text-label-lg text-light-on-surface-variant dark:text-zinc-300 hover:text-light-on-surface dark:hover:text-white transition-colors">Wallpapers</a>
+          <a href="https://recolabs.in" target="_blank" rel="noopener noreferrer" class="hidden sm:inline font-label text-label-lg text-light-on-surface-variant dark:text-zinc-300 hover:text-light-on-surface dark:hover:text-white transition-colors">Recolabs</a>
+          <a href="https://github.com/rawenergon" target="_blank" rel="noopener noreferrer" class="hidden sm:inline font-label text-label-lg text-light-on-surface-variant dark:text-zinc-300 hover:text-light-on-surface dark:hover:text-white transition-colors">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Centered Atmospheric Hero ("Find Best Images" — No Sponsor) -->
+    <section id="top" class="relative overflow-hidden border-b border-light-outline-variant/40 dark:border-white/[0.06]">
+      <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 80% 60% at 50% 105%, rgba(124, 58, 237, 0.28), rgba(63, 0, 142, 0.14) 52%, transparent 80%);"></div>
+
+      <div class="relative z-10 max-w-3xl mx-auto px-gutter-md py-16 md:py-24 flex flex-col items-center text-center gap-6">
+        <h1 class="font-display text-display-lg-mobile md:text-[56px] md:leading-[64px] tracking-tight text-light-on-surface dark:text-white text-balance">
+          Find Best Images
+        </h1>
+
+        <!-- Centered Search Bar with '/' shortcut badge -->
+        <div class="w-full max-w-xl relative">
+          <input id="gallery-search" type="search" placeholder="halftone, gradients, 4K, mobile..." class="w-full rounded-xl bg-light-surface-container-low/90 dark:bg-dark-surface-container-low/90 border border-light-outline-variant dark:border-white/10 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-zinc-500 font-body text-body-lg pl-4 pr-12 py-3.5 shadow-lg focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+          <kbd class="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-sm bg-light-surface-container-high dark:bg-white/10 border border-light-outline-variant dark:border-white/10 font-code text-code-md text-light-on-surface-variant dark:text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
+        </div>
+
+        <!-- Real Stats Row (Views + Wallpapers, Zero Sponsors) -->
+        <div class="flex flex-wrap items-center justify-center gap-5 text-[13px] text-light-on-surface-variant dark:text-zinc-400">
+          <span class="inline-flex items-center gap-1.5 tabular-nums">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-light-primary dark:text-dark-primary" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span id="site-views-count">—</span> views
+          </span>
+
+          <span class="inline-flex items-center gap-1.5 tabular-nums">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-light-primary dark:text-dark-primary" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <path d="m21 15-5-5L5 21"></path>
+            </svg>
+            <span id="site-wallpapers-count">—</span> wallpapers
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <main id="gallery" class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md md:px-gutter-lg pt-8 pb-16 flex flex-col gap-7">
+
+      <!-- Category Tabs + Rounded Icon-Only Format Pills -->
+      <section class="flex flex-wrap items-center justify-between gap-4">
+        <div role="tablist" aria-label="Background categories" class="flex flex-wrap items-center gap-2">
+          <button role="tab" aria-selected="true" data-filter="all" class="gallery-tab px-4 py-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors">
+            All
+          </button>
+          <button role="tab" aria-selected="false" data-filter="halftone" class="gallery-tab px-4 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            Halftone
+          </button>
+          <button role="tab" aria-selected="false" data-filter="gradient" class="gallery-tab px-4 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            Gradients
+          </button>
+          <button role="tab" aria-selected="false" data-filter="abstract" class="gallery-tab px-4 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            Abstract
+          </button>
+          <button role="tab" aria-selected="false" data-filter="minimal" class="gallery-tab px-4 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            Minimal
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="gallery-count-label" class="hidden sm:inline font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            Loading...
+          </span>
+
+          <!-- Rounded Icon-Only Device / Format Filter (All, Desktop, Mobile, PFP) -->
+          <div class="flex items-center gap-1.5 p-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant" role="group" aria-label="Format filter">
+            <button type="button" data-aspect="all" title="All" aria-label="All formats" class="aspect-pill w-10 h-10 rounded-full inline-flex items-center justify-center bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+            </button>
+            <button type="button" data-aspect="desktop" title="Desktop" aria-label="Desktop wallpapers" class="aspect-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                <path d="M8 21h8M12 17v4"></path>
+              </svg>
+            </button>
+            <button type="button" data-aspect="mobile" title="Mobile" aria-label="Mobile wallpapers" class="aspect-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+                <path d="M11 18h2"></path>
+              </svg>
+            </button>
+            <button type="button" data-aspect="pfp" title="PFP" aria-label="Profile pictures (PFP)" class="aspect-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <circle cx="12" cy="9.5" r="3.2"></circle>
+                <path d="M6.8 18.8c1.4-2 3.2-2.8 5.2-2.8s3.8.8 5.2 2.8"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pinterest-Style Masonry Grid -->
+      <section aria-label="Wallpaper Masonry Feed">
+        <div id="masonry-grid" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5">
+          <!-- Pre-uploaded wallpapers injected here -->
+        </div>
+
+        <div id="empty-state" class="hidden py-20 text-center flex flex-col items-center gap-2">
+          <p class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">No wallpapers match your filter</p>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Try clearing your search or switching back to All.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer (React Bits dot-matrix style, no upper CTA box) -->
+    <footer class="relative border-t border-light-outline-variant/40 dark:border-white/[0.07] bg-light-surface-container-lowest dark:bg-[#0B0910] overflow-hidden">
+      <div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg pt-14 pb-12 flex flex-col md:flex-row justify-between gap-12 relative z-10">
+        <!-- Left Brand Column -->
+        <div class="flex flex-col justify-between gap-8 max-w-xs">
+          <div class="flex flex-col gap-3">
+            <a href="#top" class="flex items-center gap-2.5 self-start">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0">
+                <rect x="2" y="2" width="24" height="24" rx="8" fill="#7C3AED"></rect>
+                <path d="M9.5 19.5V10.5C9.5 9.11929 10.6193 8 12 8H19" stroke="#EDE0FF" stroke-width="2.4" stroke-linecap="round"></path>
+                <path d="M9.5 14H16.5" stroke="#D2BBFF" stroke-width="2.4" stroke-linecap="round"></path>
+                <circle cx="18.5" cy="18.5" r="2.2" fill="#FFB784"></circle>
+              </svg>
+              <span class="font-title text-lg font-semibold tracking-tight text-light-on-surface dark:text-white">Freebise</span>
+            </a>
+            <p class="font-body text-[13px] leading-relaxed text-light-on-surface-variant dark:text-zinc-400">
+              Curated 4K wallpapers &amp; halftone backgrounds.<br>
+              Open access. Free for personal &amp; commercial use.
+            </p>
+          </div>
+
+          <p class="font-body text-[11px] text-light-on-surface-variant/80 dark:text-zinc-500">
+            © 2026 Freebise &nbsp;·&nbsp; Built by <a href="https://recolabs.in" target="_blank" rel="noopener noreferrer" class="hover:text-light-on-surface dark:hover:text-zinc-300 transition-colors">Recolabs</a> &nbsp;·&nbsp; Free License
+          </p>
+        </div>
+
+        <!-- Right 3 Compact Columns -->
+        <div class="grid grid-cols-3 gap-10 sm:gap-14 md:pt-1">
+          <div class="flex flex-col gap-2.5">
+            <span class="font-label text-[12px] font-semibold text-light-on-surface dark:text-white">Socials</span>
+            <a href="https://github.com/rawenergon" target="_blank" rel="noopener noreferrer" class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white transition-colors">GitHub</a>
+            <a href="https://instagram.com/rawenergon" target="_blank" rel="noopener noreferrer" class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white transition-colors">Instagram</a>
+            <a href="https://ccidcop.in" target="_blank" rel="noopener noreferrer" class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white transition-colors">ccidcop.in</a>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <span class="font-label text-[12px] font-semibold text-light-on-surface dark:text-white">Recolabs</span>
+            <a href="https://recolabs.in" target="_blank" rel="noopener noreferrer" class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white transition-colors">Recolabs</a>
+            <a href="https://recolabs.in/#products" target="_blank" rel="noopener noreferrer" class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white transition-colors">Product</a>
+            <a href="https://recolabs.in/about" target="_blank" rel="noopener noreferrer" class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white transition-colors">About</a>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <span class="font-label text-[12px] font-semibold text-light-on-surface dark:text-white">More Info</span>
+            <a href="#top" class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white transition-colors">Wallpapers</a>
+            <a href="https://recolabs.in" target="_blank" rel="noopener noreferrer" class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-400 hover:text-light-on-surface dark:hover:text-white transition-colors">License</a>
+            <span class="font-body text-[13px] text-light-on-surface-variant dark:text-zinc-500">Lossless PNG</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Dot-Matrix Field with Embedded Wordmark -->
+      <div class="relative w-full h-36 sm:h-44 select-none pointer-events-none overflow-hidden" aria-hidden="true" style="mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 35%, black 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 35%, black 100%);">
+        <svg viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" class="w-full h-full block" fill="none">
+          <defs>
+            <pattern id="freebise-bg-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect x="2" y="2" width="2.2" height="2.2" rx="0.6" fill="currentColor" class="text-light-on-surface/10 dark:text-white/[0.06]"></rect>
+            </pattern>
+            <pattern id="freebise-word-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect x="2" y="2" width="2.4" height="2.4" rx="0.6" fill="currentColor" class="text-light-on-surface/25 dark:text-white/[0.16]"></rect>
+            </pattern>
+          </defs>
+          <rect width="1440" height="200" fill="url(#freebise-bg-dots)"></rect>
+          <text x="50%" y="182" text-anchor="middle" fill="url(#freebise-word-dots)" font-family="Metrophobic, sans-serif" font-size="220" font-weight="600" letter-spacing="-6">Freebise</text>
+        </svg>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Fullscreen Wallpaper Lightbox Modal -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="w-full max-w-5xl rounded-xl bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between gap-4 px-gutter-lg py-gutter-md border-b border-dark-outline-variant">
+        <div class="flex flex-col min-w-0">
+          <h3 id="preview-modal-title" class="font-title text-title-lg text-dark-on-surface truncate">Wallpaper</h3>
+          <span id="preview-modal-meta" class="font-code text-code-md text-dark-on-surface-variant"></span>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a id="preview-modal-download" href="#" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-dark-primary text-dark-on-primary hover:opacity-90 font-label text-label-lg transition-opacity">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
+              <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
+            </svg>
+            <span>Download Free</span>
+          </a>
+          <button id="close-preview-modal" type="button" aria-label="Close preview" class="p-2 rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-high transition-colors">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="bg-dark-surface-container-lowest flex items-center justify-center max-h-[78vh] overflow-hidden p-4">
+        <img id="preview-modal-img" src="" alt="" class="max-w-full max-h-[72vh] object-contain rounded-md">
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
