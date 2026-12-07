@@ -8,6 +8,64 @@
   syncDeviceTheme(colorSchemeQuery);
   colorSchemeQuery.addEventListener('change', syncDeviceTheme);
 
+  // Tactile Sound Effects (keycap, pebble, tink)
+  const soundFiles = {
+    keycap: '/sounds/keycap.wav',
+    pebble: '/sounds/pebble.wav',
+    tink: '/sounds/tink.wav',
+  };
+  let audioCtx = null;
+  const decodedBuffers = {};
+
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+    return audioCtx;
+  }
+
+  async function preloadSound(name) {
+    const ctx = getAudioCtx();
+    if (!ctx || decodedBuffers[name]) return;
+    try {
+      const res = await fetch(soundFiles[name]);
+      const arr = await res.arrayBuffer();
+      decodedBuffers[name] = await ctx.decodeAudioData(arr);
+    } catch {
+      // Fallback handled in playSound
+    }
+  }
+
+  function playSound(name) {
+    const url = soundFiles[name];
+    if (!url) return;
+    const ctx = getAudioCtx();
+    if (ctx && decodedBuffers[name]) {
+      const src = ctx.createBufferSource();
+      src.buffer = decodedBuffers[name];
+      src.connect(ctx.destination);
+      src.start(0);
+      return;
+    }
+    preloadSound(name);
+    try {
+      const audio = new Audio(url);
+      audio.volume = 0.7;
+      audio.play().catch(function () {});
+    } catch {
+      // Ignore autoplay blocks
+    }
+  }
+
+  ['keycap', 'pebble', 'tink'].forEach(function (name) {
+    const a = new Audio(soundFiles[name]);
+    a.preload = 'auto';
+  });
+
   const masonryGrid = document.getElementById('masonry-grid');
   const emptyState = document.getElementById('empty-state');
   const galleryCountLabel = document.getElementById('gallery-count-label');
@@ -286,6 +344,11 @@
   }
 
   if (gallerySearch) {
+    gallerySearch.addEventListener('keydown', function (e) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        playSound('keycap');
+      }
+    });
     gallerySearch.addEventListener('input', function () {
       searchQuery = gallerySearch.value.trim().toLowerCase();
       searchTabMode = 'relevant';
@@ -293,6 +356,15 @@
       renderGallery();
     });
   }
+
+  // Wallpaper click sound (pebble) on cards & download buttons
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#masonry-grid article, #hero-search-grid article, .pin-download-btn, #preview-modal-download')) {
+      playSound('pebble');
+    } else if (e.target.closest('footer a')) {
+      playSound('tink');
+    }
+  });
 
   if (heroSearchClearInline) heroSearchClearInline.addEventListener('click', clearSearch);
   if (heroSearchClearBtn) heroSearchClearBtn.addEventListener('click', clearSearch);
