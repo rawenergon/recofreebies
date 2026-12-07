@@ -97,12 +97,12 @@ globalThis.tailwind.config = {
 
   <div class="min-h-screen flex flex-col">
 
-    <!-- Centered Atmospheric Hero ("Find Best Images") -->
-    <section id="top" class="relative overflow-hidden border-b border-light-outline-variant/40 dark:border-white/[0.06]">
+    <!-- Fullscreen Atmospheric Hero ("Find Best Images") -->
+    <section id="top" class="min-h-screen relative overflow-hidden flex flex-col items-center justify-between border-b border-light-outline-variant/40 dark:border-white/[0.06]">
       <div class="absolute inset-0 bg-cover bg-center pointer-events-none" style="background-image: url('/hero-bg.png');"></div>
-      <div class="absolute inset-0 pointer-events-none bg-black/55 dark:bg-black/60" style="background-image: radial-gradient(ellipse 80% 60% at 50% 105%, rgba(124, 58, 237, 0.32), rgba(16, 13, 22, 0.72) 60%, rgba(16, 13, 22, 0.45) 100%);"></div>
+      <div class="absolute inset-0 pointer-events-none bg-black/50 dark:bg-black/55" style="background-image: radial-gradient(ellipse 80% 60% at 50% 105%, rgba(124, 58, 237, 0.30), rgba(16, 13, 22, 0.68) 60%, rgba(16, 13, 22, 0.40) 100%);"></div>
 
-      <div class="relative z-10 max-w-3xl mx-auto px-gutter-md py-20 md:py-28 flex flex-col items-center text-center gap-6">
+      <div class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-gutter-md py-16 flex flex-col items-center justify-center text-center gap-6">
         <h1 class="font-display text-display-lg-mobile md:text-[56px] md:leading-[64px] tracking-tight text-white text-balance">
           Find Best Images
         </h1>
@@ -149,6 +149,14 @@ globalThis.tailwind.config = {
           </a>
         </div>
       </div>
+
+      <!-- Minimal Scroll to Explore Button -->
+      <a href="#gallery" class="relative z-10 mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 backdrop-blur-sm font-label text-[12px] text-white/75 hover:text-white transition-all">
+        <span>Scroll to explore</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M19 12l-7 7-7-7"></path>
+        </svg>
+      </a>
     </section>
 
     <main id="gallery" class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md md:px-gutter-lg pt-8 pb-16 flex flex-col gap-7">
