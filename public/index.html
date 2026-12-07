@@ -99,7 +99,7 @@ globalThis.tailwind.config = {
 
     <!-- Fullscreen Atmospheric Hero ("Find Best Images") -->
     <section id="top" class="min-h-screen relative overflow-hidden flex flex-col items-center justify-between border-b border-light-outline-variant/40 dark:border-white/[0.06]">
-      <div class="absolute inset-0 bg-cover bg-center pointer-events-none" style="background-image: url('/hero-bg.png');"></div>
+      <iframe src="/hero-bg.html" title="Interactive gradient background" aria-hidden="true" tabindex="-1" class="absolute inset-0 w-full h-full border-0 pointer-events-none select-none"></iframe>
       <div class="absolute inset-0 pointer-events-none bg-black/50 dark:bg-black/55" style="background-image: radial-gradient(ellipse 80% 60% at 50% 105%, rgba(124, 58, 237, 0.30), rgba(16, 13, 22, 0.68) 60%, rgba(16, 13, 22, 0.40) 100%);"></div>
 
       <div id="hero-inner" class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-gutter-md py-16 flex flex-col items-center justify-center text-center gap-6 transition-all duration-200">
@@ -348,7 +348,7 @@ globalThis.tailwind.config = {
           <span id="preview-modal-meta" class="font-code text-code-md text-dark-on-surface-variant"></span>
         </div>
         <div class="flex items-center gap-gutter-sm shrink-0">
-          <a id="preview-modal-download" href="#" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-dark-primary text-dark-on-primary hover:opacity-90 font-label text-label-lg transition-opacity">
+          <a id="preview-modal-download" href="#" download class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-dark-primary text-dark-on-primary hover:opacity-90 font-label text-label-lg transition-opacity">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
               <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>

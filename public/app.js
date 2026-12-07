@@ -153,7 +153,7 @@
       </div>
       <div class="px-3.5 py-3 flex items-center justify-between gap-2">
         <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">${escapeHtml(w.title)}</h3>
-        <a href="/api/wallpapers/${encodeURIComponent(w.id)}/download" aria-label="Download ${escapeHtml(w.title)}" class="pin-download-btn p-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary transition-colors shrink-0">
+        <a href="/api/wallpapers/${encodeURIComponent(w.id)}/download" download aria-label="Download ${escapeHtml(w.title)}" class="pin-download-btn p-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary transition-colors shrink-0">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
             <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
@@ -360,7 +360,7 @@
           <h3 class="font-title text-[14px] font-medium text-white truncate">${escapeHtml(w.title)}</h3>
           <p class="font-body text-[12px] text-zinc-400 capitalize truncate">${escapeHtml(w.category || 'wallpaper')} · ${escapeHtml(resText)}</p>
         </div>
-        <a href="/api/wallpapers/${encodeURIComponent(w.id)}/download" aria-label="Download ${escapeHtml(w.title)}" class="pin-download-btn p-2 rounded-full bg-white/10 text-zinc-200 hover:bg-dark-primary hover:text-dark-on-primary transition-colors shrink-0">
+        <a href="/api/wallpapers/${encodeURIComponent(w.id)}/download" download aria-label="Download ${escapeHtml(w.title)}" class="pin-download-btn p-2 rounded-full bg-white/10 text-zinc-200 hover:bg-dark-primary hover:text-dark-on-primary transition-colors shrink-0">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
             <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>

@@ -463,18 +463,32 @@ app.get('/api/wallpapers/:id/download', async (req, res) => {
     return res.status(404).json({ error: 'Wallpaper not found.' });
   }
 
-  const ext = path.extname(item.filename || item.url || '.png') || '.png';
+  const ext = path.extname((item.filename || item.url || '.png').split('?')[0]) || '.png';
   const slug =
     (item.title || 'freebise-wallpaper')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '') || 'freebise-wallpaper';
+  const downloadName = `${slug}${ext}`;
 
   item.downloads = (item.downloads || 0) + 1;
   writeWallpapers(items);
 
   if (item.url && /^https?:\/\//i.test(item.url)) {
-    return res.redirect(302, item.url);
+    try {
+      const upstream = await fetch(item.url);
+      if (!upstream.ok) {
+        return res.status(502).json({ error: 'Failed to fetch wallpaper from CDN.' });
+      }
+      const arrBuf = await upstream.arrayBuffer();
+      const buf = Buffer.from(arrBuf);
+      res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Length', String(buf.length));
+      return res.send(buf);
+    } catch {
+      return res.status(502).json({ error: 'Failed to download wallpaper from CDN.' });
+    }
   }
 
   const safeName = path.basename(item.filename);
@@ -483,7 +497,7 @@ app.get('/api/wallpapers/:id/download', async (req, res) => {
     return res.status(404).json({ error: 'Wallpaper file missing on disk.' });
   }
 
-  return res.download(filePath, `${slug}${ext}`);
+  return res.download(filePath, downloadName);
 });
 
 app.use((err, _req, res, _next) => {
