@@ -337,6 +337,10 @@ app.post('/api/upload', upload.single('wallpaper'), async (req, res) => {
       createdAt: new Date().toISOString(),
     };
 
+    if (req.query.defer === '1') {
+      return res.status(201).json({ wallpaper: entry, persisted: false, deferred: true });
+    }
+
     const items = await getCatalog();
     items.unshift(entry);
     const persisted = await saveCatalog(items, `feat: publish wallpaper "${entry.title}"`);
@@ -381,6 +385,53 @@ app.post('/api/wallpapers/url', async (req, res) => {
   const persisted = await saveCatalog(items, `feat: add wallpaper "${entry.title}"`);
 
   return res.status(201).json({ wallpaper: entry, persisted });
+});
+
+app.post('/api/wallpapers/batch', async (req, res) => {
+  try {
+    const rawEntries = Array.isArray(req.body && req.body.entries) ? req.body.entries : [];
+    if (rawEntries.length === 0) {
+      return res.status(400).json({ error: 'No wallpaper entries provided.' });
+    }
+
+    const validCategories = new Set(['halftone', 'gradient', 'abstract', 'minimal', 'wallpaper']);
+    const validAspects = new Set(['desktop', 'mobile', 'pfp', 'portrait', 'square']);
+
+    const entries = [];
+    for (const raw of rawEntries) {
+      const url = (raw.url || '').toString().trim();
+      if (!url) continue;
+      const cat = (raw.category || 'abstract').toString().trim().toLowerCase();
+      const asp = (raw.aspect || 'mobile').toString().trim().toLowerCase();
+      entries.push({
+        id: raw.id || crypto.randomUUID(),
+        title: ((raw.title || '').toString().trim() || 'Untitled Wallpaper').slice(0, 80),
+        description: (raw.description || '').toString().trim().slice(0, 300),
+        category: validCategories.has(cat) ? cat : 'wallpaper',
+        aspect: validAspects.has(asp) ? asp : 'desktop',
+        width: Number.parseInt(raw.width, 10) || 0,
+        height: Number.parseInt(raw.height, 10) || 0,
+        sizeBytes: Number.parseInt(raw.sizeBytes, 10) || 0,
+        mimeType: raw.mimeType || 'image/png',
+        filename: raw.filename || path.basename(url.split('?')[0]) || 'wallpaper.png',
+        url,
+        downloads: 0,
+        createdAt: raw.createdAt || new Date().toISOString(),
+      });
+    }
+
+    if (entries.length === 0) {
+      return res.status(400).json({ error: 'No valid entries to publish.' });
+    }
+
+    const items = await getCatalog();
+    items.unshift(...entries);
+    const persisted = await saveCatalog(items, `feat: bulk publish ${entries.length} wallpapers`);
+
+    return res.status(201).json({ wallpapers: entries, count: entries.length, persisted });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Batch publish failed.' });
+  }
 });
 
 app.delete('/api/wallpapers/:id', async (req, res) => {

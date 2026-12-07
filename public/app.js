@@ -187,29 +187,63 @@
     return card;
   }
 
+  function scoreWallpaper(w, query) {
+    if (!query) return 0;
+    const title = (w.title || '').toLowerCase();
+    const desc = (w.description || '').toLowerCase();
+    const cat = (w.category || '').toLowerCase();
+    const asp = (w.aspect || '').toLowerCase();
+
+    let score = 0;
+    if (title === query) score += 120;
+    else if (title.startsWith(query)) score += 75;
+    else if (title.includes(query)) score += 45;
+
+    if (cat === query || asp === query) score += 35;
+    else if (cat.includes(query) || asp.includes(query)) score += 20;
+
+    if (desc.includes(query)) score += 12;
+
+    const tokens = query.split(/\s+/).filter(Boolean);
+    if (tokens.length > 1) {
+      let matchedTokens = 0;
+      tokens.forEach((tok) => {
+        let hit = false;
+        if (title.startsWith(tok)) { score += 20; hit = true; }
+        else if (title.includes(tok)) { score += 14; hit = true; }
+        if (cat.includes(tok) || asp.includes(tok)) { score += 10; hit = true; }
+        if (desc.includes(tok)) { score += 5; hit = true; }
+        if (hit) matchedTokens += 1;
+      });
+      if (matchedTokens === tokens.length) score += 30;
+    }
+
+    return score;
+  }
+
   function renderGallery() {
     if (!masonryGrid) return;
 
-    const filtered = allWallpapers.filter((w) => {
+    let filtered = allWallpapers.filter((w) => {
       const cat = (w.category || '').toLowerCase();
       const asp = (w.aspect || '').toLowerCase();
-      const title = (w.title || '').toLowerCase();
-      const desc = (w.description || '').toLowerCase();
 
       const matchCat = activeCategory === 'all' || cat === activeCategory;
       const matchAspect =
         activeAspect === 'all' ||
         asp === activeAspect ||
         (activeAspect === 'pfp' && (asp === 'square' || asp === 'portrait'));
-      const matchSearch =
-        !searchQuery ||
-        title.includes(searchQuery) ||
-        desc.includes(searchQuery) ||
-        cat.includes(searchQuery) ||
-        asp.includes(searchQuery);
+      const matchSearch = !searchQuery || scoreWallpaper(w, searchQuery) > 0;
 
       return matchCat && matchAspect && matchSearch;
     });
+
+    if (searchQuery) {
+      filtered = filtered
+        .map((w) => ({ w, s: scoreWallpaper(w, searchQuery) }))
+        .sort((a, b) => b.s - a.s)
+        .map((x) => x.w);
+    }
 
     const toShow = filtered.slice(0, visibleLimit);
     masonryGrid.innerHTML = '';
@@ -392,13 +426,11 @@
 
     if (!isSearching || !heroSearchGrid) return;
 
-    const relevant = allWallpapers.filter((w) => {
-      const title = (w.title || '').toLowerCase();
-      const desc = (w.description || '').toLowerCase();
-      const cat = (w.category || '').toLowerCase();
-      const asp = (w.aspect || '').toLowerCase();
-      return title.includes(searchQuery) || desc.includes(searchQuery) || cat.includes(searchQuery) || asp.includes(searchQuery);
-    });
+    const relevant = allWallpapers
+      .map((w) => ({ w, s: scoreWallpaper(w, searchQuery) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .map((x) => x.w);
 
     const relevantIds = new Set(relevant.map((w) => w.id));
     const relevantCats = new Set(relevant.map((w) => (w.category || '').toLowerCase()));

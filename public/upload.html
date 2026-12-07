@@ -65,75 +65,72 @@
       </div>
     </div>
 
-    <!-- Upload Form Card -->
+    <!-- Upload & Bulk Listing Card -->
     <section class="rounded-2xl bg-dark-surface-container-low border border-white/10 p-6 flex flex-col gap-6">
-      <div class="flex items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="inline-flex p-1 rounded-full bg-dark-surface-container border border-white/10">
           <button id="mode-file-btn" type="button" class="px-4 py-1.5 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold transition-colors">
-            Upload File
+            Bulk File Upload
           </button>
           <button id="mode-url-btn" type="button" class="px-4 py-1.5 rounded-full text-zinc-400 hover:text-white text-xs font-medium transition-colors">
-            Add CDN URL
+            Bulk CDN URLs
           </button>
         </div>
-        <span id="form-status" class="text-xs text-zinc-400"></span>
+        <span id="form-status" class="text-xs text-dark-primary"></span>
       </div>
 
       <form id="upload-form" class="flex flex-col gap-5">
-        <!-- File Dropzone -->
-        <div id="file-input-wrap">
-          <label id="dropzone" for="file-input" class="relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-white/15 bg-dark-surface-container p-8 cursor-pointer hover:border-dark-primary transition-colors text-center min-h-[170px] overflow-hidden">
-            <img id="preview-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none">
-            <div class="relative z-10 flex flex-col items-center gap-1.5">
-              <span id="file-label" class="text-sm font-medium text-white">Drop wallpaper here or click to browse</span>
-              <span id="file-meta" class="text-xs text-zinc-400">PNG, JPG, WEBP, AVIF · up to 50MB</span>
-            </div>
-            <input id="file-input" name="wallpaper" type="file" accept="image/png,image/jpeg,image/webp,image/avif" class="sr-only">
-          </label>
-        </div>
-
-        <!-- External URL Input -->
-        <div id="url-input-wrap" class="hidden flex flex-col gap-1.5">
-          <label for="cdn-url-input" class="text-xs font-medium text-zinc-300">Image CDN URL (Hack Club CDN / https://)</label>
-          <input id="cdn-url-input" type="url" placeholder="https://cdn.hackclub.com/..." class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary">
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Shared Category & Format (applies to all selected items) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1.5">
-            <label for="title-input" class="text-xs font-medium text-zinc-300">Title</label>
-            <input id="title-input" type="text" required maxlength="80" placeholder="e.g. Halftone Landmarks 018" class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary">
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="category-input" class="text-xs font-medium text-zinc-300">Category</label>
+            <label for="category-input" class="text-xs font-medium text-zinc-300">Category (applies to all)</label>
             <select id="category-input" class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary">
-              <option value="halftone" selected>Halftone</option>
+              <option value="halftone">Halftone</option>
               <option value="gradient">Gradient</option>
-              <option value="abstract">Abstract</option>
+              <option value="abstract" selected>Abstract</option>
               <option value="minimal">Minimal</option>
             </select>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="aspect-input" class="text-xs font-medium text-zinc-300">Format</label>
+            <label for="aspect-input" class="text-xs font-medium text-zinc-300">Format (applies to all)</label>
             <select id="aspect-input" class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary">
-              <option value="desktop" selected>Desktop (16:9)</option>
-              <option value="mobile">Mobile (9:16)</option>
+              <option value="desktop">Desktop (16:9)</option>
+              <option value="mobile" selected>Mobile (9:16)</option>
               <option value="pfp">PFP / Square</option>
             </select>
           </div>
         </div>
 
-        <div class="flex flex-col gap-1.5">
-          <label for="desc-input" class="text-xs font-medium text-zinc-300">Description (searchable on homepage)</label>
-          <textarea id="desc-input" rows="2" maxlength="300" placeholder="Describe style, colors, mood, or tags (e.g. purple halftone dots, dark minimal aesthetic, 4K)..." class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary"></textarea>
+        <!-- Bulk File Dropzone -->
+        <div id="file-input-wrap" class="flex flex-col gap-4">
+          <label id="dropzone" for="file-input" class="relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-white/15 bg-dark-surface-container p-8 cursor-pointer hover:border-dark-primary transition-colors text-center min-h-[140px]">
+            <span id="file-label" class="text-sm font-medium text-white">Drop 1 or many wallpapers here, or click to browse</span>
+            <span id="file-meta" class="text-xs text-zinc-400">PNG, JPG, WEBP, AVIF · up to 50MB each · each file keeps its own name</span>
+            <input id="file-input" name="wallpaper" type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif" class="sr-only">
+          </label>
+
+          <!-- Queued Files with Per-File Editable Name & Description -->
+          <div id="file-queue" class="hidden flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-zinc-300">Selected Files (<span id="queue-count">0</span>)</span>
+              <button id="clear-queue-btn" type="button" class="text-xs text-zinc-400 hover:text-white">Clear all</button>
+            </div>
+            <div id="file-queue-list" class="flex flex-col gap-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Bulk CDN URLs Input -->
+        <div id="url-input-wrap" class="hidden flex flex-col gap-2">
+          <label for="bulk-urls-input" class="text-xs font-medium text-zinc-300">Paste CDN URLs (one per line — optional <code class="font-code text-dark-primary">url | Title | Description</code>)</label>
+          <textarea id="bulk-urls-input" rows="6" placeholder="https://cdn.hackclub.com/.../wall1.png | Neon Pulse | Abstract dark wave&#10;https://cdn.hackclub.com/.../wall2.png | Obsidian Flow" class="rounded-lg bg-dark-surface-container border border-white/10 text-sm font-code text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary"></textarea>
         </div>
 
         <p id="form-error" class="hidden text-xs text-red-400"></p>
 
         <div class="flex justify-end">
           <button id="submit-btn" type="submit" class="px-6 py-2.5 rounded-full bg-dark-primary text-dark-on-primary text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity">
-            Publish Wallpaper
+            Publish Wallpapers
           </button>
         </div>
       </form>
@@ -146,9 +143,7 @@
         <button id="refresh-btn" type="button" class="text-xs text-zinc-400 hover:text-white transition-colors">Refresh</button>
       </div>
 
-      <div id="uploaded-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Populated from /api/wallpapers -->
-      </div>
+      <div id="uploaded-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       <p id="empty-msg" class="hidden text-sm text-zinc-400 py-8 text-center">No wallpapers uploaded yet. Upload one above!</p>
     </section>
 
@@ -163,15 +158,14 @@
       const fileInputWrap = document.getElementById('file-input-wrap');
       const urlInputWrap = document.getElementById('url-input-wrap');
       const fileInput = document.getElementById('file-input');
-      const cdnUrlInput = document.getElementById('cdn-url-input');
       const dropzone = document.getElementById('dropzone');
-      const previewImg = document.getElementById('preview-img');
-      const fileLabel = document.getElementById('file-label');
-      const fileMeta = document.getElementById('file-meta');
-      const titleInput = document.getElementById('title-input');
+      const fileQueue = document.getElementById('file-queue');
+      const fileQueueList = document.getElementById('file-queue-list');
+      const queueCount = document.getElementById('queue-count');
+      const clearQueueBtn = document.getElementById('clear-queue-btn');
+      const bulkUrlsInput = document.getElementById('bulk-urls-input');
       const categoryInput = document.getElementById('category-input');
       const aspectInput = document.getElementById('aspect-input');
-      const descInput = document.getElementById('desc-input');
       const formError = document.getElementById('form-error');
       const formStatus = document.getElementById('form-status');
       const submitBtn = document.getElementById('submit-btn');
@@ -182,8 +176,7 @@
       const refreshBtn = document.getElementById('refresh-btn');
 
       let mode = 'file';
-      let detectedWidth = 0;
-      let detectedHeight = 0;
+      let queuedFiles = []; // { file, title, description, width, height, previewUrl }
       let currentItems = [];
 
       function escapeHtml(s) {
@@ -220,34 +213,75 @@
       modeFileBtn.addEventListener('click', () => setMode('file'));
       modeUrlBtn.addEventListener('click', () => setMode('url'));
 
-      function handleFile(file) {
-        if (!file) return;
-        fileLabel.textContent = file.name;
-        if (!titleInput.value.trim()) {
-          titleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
-        }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const url = ev.target && ev.target.result;
-          if (!url) return;
-          const img = new Image();
-          img.onload = () => {
-            detectedWidth = img.naturalWidth;
-            detectedHeight = img.naturalHeight;
-            fileMeta.textContent = `${detectedWidth} × ${detectedHeight} · ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
-            if (detectedWidth === detectedHeight) aspectInput.value = 'pfp';
-            else if (detectedHeight > detectedWidth) aspectInput.value = 'mobile';
-            else aspectInput.value = 'desktop';
+      function renderQueue() {
+        queueCount.textContent = String(queuedFiles.length);
+        fileQueue.classList.toggle('hidden', queuedFiles.length === 0);
+        fileQueue.classList.toggle('flex', queuedFiles.length > 0);
+        fileQueueList.innerHTML = '';
+
+        queuedFiles.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-3 p-2.5 rounded-lg bg-dark-surface-container border border-white/10';
+          row.innerHTML = `
+            <img src="${item.previewUrl || ''}" alt="" class="w-12 h-12 rounded-md object-cover bg-black/40 shrink-0">
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" value="${escapeHtml(item.title)}" placeholder="Title" class="q-title rounded-md bg-dark-surface-container-low border border-white/10 text-xs text-white px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-dark-primary">
+              <input type="text" value="${escapeHtml(item.description)}" placeholder="Optional description" class="q-desc rounded-md bg-dark-surface-container-low border border-white/10 text-xs text-white px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-dark-primary">
+            </div>
+            <span class="hidden md:inline font-code text-[11px] text-zinc-400 shrink-0">${item.width ? `${item.width}×${item.height}` : ''}</span>
+            <button type="button" class="q-remove px-2 py-1 text-xs text-zinc-400 hover:text-red-400" title="Remove">×</button>
+          `;
+
+          row.querySelector('.q-title').addEventListener('input', (e) => { item.title = e.target.value; });
+          row.querySelector('.q-desc').addEventListener('input', (e) => { item.description = e.target.value; });
+          row.querySelector('.q-remove').addEventListener('click', () => {
+            queuedFiles.splice(idx, 1);
+            renderQueue();
+          });
+
+          fileQueueList.appendChild(row);
+        });
+      }
+
+      function addFiles(fileList) {
+        Array.from(fileList || []).forEach((file) => {
+          const item = {
+            file,
+            title: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' '),
+            description: '',
+            width: 0,
+            height: 0,
+            previewUrl: '',
           };
-          img.src = url;
-          previewImg.src = url;
-          previewImg.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
+          queuedFiles.push(item);
+
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const url = ev.target && ev.target.result;
+            if (!url) return;
+            item.previewUrl = url;
+            const img = new Image();
+            img.onload = () => {
+              item.width = img.naturalWidth;
+              item.height = img.naturalHeight;
+              renderQueue();
+            };
+            img.src = url;
+            renderQueue();
+          };
+          reader.readAsDataURL(file);
+        });
+        renderQueue();
       }
 
       fileInput.addEventListener('change', () => {
-        if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+        if (fileInput.files && fileInput.files.length) addFiles(fileInput.files);
+      });
+
+      clearQueueBtn.addEventListener('click', () => {
+        queuedFiles = [];
+        fileInput.value = '';
+        renderQueue();
       });
 
       ['dragenter', 'dragover'].forEach((evt) => {
@@ -264,12 +298,7 @@
       });
       dropzone.addEventListener('drop', (e) => {
         const files = e.dataTransfer && e.dataTransfer.files;
-        if (files && files[0]) {
-          const dt = new DataTransfer();
-          dt.items.add(files[0]);
-          fileInput.files = dt.files;
-          handleFile(files[0]);
-        }
+        if (files && files.length) addFiles(files);
       });
 
       async function loadUploaded() {
@@ -342,62 +371,92 @@
         formError.classList.add('hidden');
         formStatus.textContent = '';
 
+        const sharedCategory = categoryInput.value;
+        const sharedAspect = aspectInput.value;
+
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Publishing...';
 
         try {
-          let res;
           if (mode === 'file') {
-            if (!fileInput.files || !fileInput.files[0]) {
-              throw new Error('Please choose an image file first.');
+            if (queuedFiles.length === 0) {
+              throw new Error('Please select at least one image file.');
             }
-            const fd = new FormData();
-            fd.append('wallpaper', fileInput.files[0]);
-            fd.append('title', titleInput.value.trim());
-            fd.append('description', descInput.value.trim());
-            fd.append('category', categoryInput.value);
-            fd.append('aspect', aspectInput.value);
-            fd.append('width', String(detectedWidth));
-            fd.append('height', String(detectedHeight));
-            res = await fetch('/api/upload', { method: 'POST', body: fd });
-          } else {
-            res = await fetch('/api/wallpapers/url', {
+            const uploadedEntries = [];
+            for (let i = 0; i < queuedFiles.length; i++) {
+              const item = queuedFiles[i];
+              submitBtn.textContent = `Uploading ${i + 1}/${queuedFiles.length}...`;
+              const fd = new FormData();
+              fd.append('wallpaper', item.file);
+              fd.append('title', item.title.trim() || item.file.name);
+              fd.append('description', item.description.trim());
+              fd.append('category', sharedCategory);
+              fd.append('aspect', sharedAspect);
+              fd.append('width', String(item.width));
+              fd.append('height', String(item.height));
+
+              const res = await fetch('/api/upload?defer=1', { method: 'POST', body: fd });
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.error || `Failed on ${item.file.name}`);
+              uploadedEntries.push(data.wallpaper);
+            }
+
+            submitBtn.textContent = 'Saving catalog...';
+            const batchRes = await fetch('/api/wallpapers/batch', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                url: cdnUrlInput.value.trim(),
-                title: titleInput.value.trim(),
-                description: descInput.value.trim(),
-                category: categoryInput.value,
-                aspect: aspectInput.value,
-              }),
+              body: JSON.stringify({ entries: uploadedEntries }),
             });
+            const batchData = await batchRes.json();
+            if (!batchRes.ok) throw new Error(batchData.error || 'Batch save failed.');
+
+            queuedFiles = [];
+            fileInput.value = '';
+            renderQueue();
+            formStatus.textContent = `Published ${batchData.count} wallpaper(s)!`;
+          } else {
+            const lines = bulkUrlsInput.value
+              .split(/\r?\n/)
+              .map((l) => l.trim())
+              .filter(Boolean);
+            if (lines.length === 0) {
+              throw new Error('Paste at least one https:// image URL.');
+            }
+
+            const entries = lines.map((line) => {
+              const parts = line.split('|').map((p) => p.trim());
+              const url = parts[0];
+              const fallbackName = decodeURIComponent((url.split('/').pop() || 'wallpaper').split('?')[0])
+                .replace(/\.[^/.]+$/, '')
+                .replace(/[-_]+/g, ' ');
+              return {
+                url,
+                title: parts[1] || fallbackName || 'Untitled Wallpaper',
+                description: parts[2] || '',
+                category: sharedCategory,
+                aspect: sharedAspect,
+              };
+            });
+
+            submitBtn.textContent = `Publishing ${entries.length}...`;
+            const batchRes = await fetch('/api/wallpapers/batch', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ entries }),
+            });
+            const batchData = await batchRes.json();
+            if (!batchRes.ok) throw new Error(batchData.error || 'Bulk URL publish failed.');
+
+            bulkUrlsInput.value = '';
+            formStatus.textContent = `Published ${batchData.count} wallpaper(s)!`;
           }
 
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Upload failed.');
-
-          uploadForm.reset();
-          previewImg.src = '';
-          previewImg.classList.add('hidden');
-          fileLabel.textContent = 'Drop wallpaper here or click to browse';
-          fileMeta.textContent = 'PNG, JPG, WEBP, AVIF · up to 50MB';
-          detectedWidth = 0;
-          detectedHeight = 0;
-
-          formStatus.textContent = data.persisted
-            ? 'Published & saved!'
-            : 'Uploaded to CDN! (Use "Copy wallpapers.json" to sync to repo)';
-          if (!data.persisted && data.wallpaper) {
-            currentItems.unshift(data.wallpaper);
-          }
           await loadUploaded();
         } catch (err) {
-          formError.textContent = err.message || 'Upload failed.';
+          formError.textContent = err.message || 'Publish failed.';
           formError.classList.remove('hidden');
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Publish Wallpaper';
+          submitBtn.textContent = 'Publish Wallpapers';
         }
       });
 
