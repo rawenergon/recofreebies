@@ -1,5 +1,20 @@
 [
   {
+    "id": "24a6b819-6efb-4ba0-b5b6-b2469fa67c9d",
+    "title": "Halftone Pyramid",
+    "description": "A two-color halftone background: the Pyramids of Giza printed in fine dots in the lower left, with a wide amber orange sky fading to sand above it, open space for text. 4K, 16:9.",
+    "category": "halftone",
+    "aspect": "desktop",
+    "width": 0,
+    "height": 0,
+    "sizeBytes": 0,
+    "mimeType": "image/png",
+    "filename": "Halftone%20Landmarks%20007.png",
+    "url": "https://user-cdn.hackclub-assets.com/01a2510f-06c0-7e3a-a1d8-4e5314a114a5/Halftone%20Landmarks%20007.png",
+    "downloads": 0,
+    "createdAt": "2026-12-07T15:41:53.619Z"
+  },
+  {
     "id": "5cea439e-c815-4ada-b7b0-260a1a4e8975",
     "title": "Halftone Colosseum",
     "description": "A two-color halftone background: the Colosseum printed in fine dots in the lower right corner, with a wide rust red sky fading to peach above it, open space for text. 4K, 16:9.",
