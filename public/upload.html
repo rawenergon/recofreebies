@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Freebise — Hidden Upload Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'dark-primary': '#D2BBFF',
+            'dark-on-primary': '#3F008E',
+            'dark-primary-container': '#7C3AED',
+            'dark-surface': '#15121B',
+            'dark-surface-container-low': '#1D1A24',
+            'dark-surface-container': '#221E28',
+            'dark-surface-container-high': '#2C2833',
+            'dark-on-surface': '#E8DFEE',
+            'dark-on-surface-variant': '#CCC3D8',
+            'dark-outline-variant': '#4A4455',
+          },
+          fontFamily: {
+            display: ['"Metrophobic"', 'sans-serif'],
+            body: ['"Geist"', 'sans-serif'],
+            code: ['"Geist Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Metrophobic&display=swap" rel="stylesheet">
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-screen">
+
+  <div class="max-w-5xl mx-auto px-5 py-10 flex flex-col gap-10">
+
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div class="flex items-center gap-3">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="8" fill="#7C3AED"></rect>
+          <path d="M9.5 19.5V10.5C9.5 9.11929 10.6193 8 12 8H19" stroke="#EDE0FF" stroke-width="2.4" stroke-linecap="round"></path>
+          <path d="M9.5 14H16.5" stroke="#D2BBFF" stroke-width="2.4" stroke-linecap="round"></path>
+          <circle cx="18.5" cy="18.5" r="2.2" fill="#FFB784"></circle>
+        </svg>
+        <div>
+          <h1 class="font-display text-2xl text-white">Freebise Upload Studio</h1>
+          <p id="cdn-status-text" class="text-xs text-zinc-400">Checking storage mode...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="copy-json-btn" type="button" class="px-3.5 py-2 rounded-full bg-dark-surface-container-high border border-white/10 text-xs font-medium text-zinc-200 hover:text-white transition-colors">
+          Copy wallpapers.json
+        </button>
+        <a href="/" class="px-4 py-2 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold hover:opacity-90 transition-opacity">
+          View Public Site
+        </a>
+      </div>
+    </div>
+
+    <!-- Upload Form Card -->
+    <section class="rounded-2xl bg-dark-surface-container-low border border-white/10 p-6 flex flex-col gap-6">
+      <div class="flex items-center justify-between gap-4">
+        <div class="inline-flex p-1 rounded-full bg-dark-surface-container border border-white/10">
+          <button id="mode-file-btn" type="button" class="px-4 py-1.5 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold transition-colors">
+            Upload File
+          </button>
+          <button id="mode-url-btn" type="button" class="px-4 py-1.5 rounded-full text-zinc-400 hover:text-white text-xs font-medium transition-colors">
+            Add CDN URL
+          </button>
+        </div>
+        <span id="form-status" class="text-xs text-zinc-400"></span>
+      </div>
+
+      <form id="upload-form" class="flex flex-col gap-5">
+        <!-- File Dropzone -->
+        <div id="file-input-wrap">
+          <label id="dropzone" for="file-input" class="relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-white/15 bg-dark-surface-container p-8 cursor-pointer hover:border-dark-primary transition-colors text-center min-h-[170px] overflow-hidden">
+            <img id="preview-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none">
+            <div class="relative z-10 flex flex-col items-center gap-1.5">
+              <span id="file-label" class="text-sm font-medium text-white">Drop wallpaper here or click to browse</span>
+              <span id="file-meta" class="text-xs text-zinc-400">PNG, JPG, WEBP, AVIF · up to 50MB</span>
+            </div>
+            <input id="file-input" name="wallpaper" type="file" accept="image/png,image/jpeg,image/webp,image/avif" class="sr-only">
+          </label>
+        </div>
+
+        <!-- External URL Input -->
+        <div id="url-input-wrap" class="hidden flex flex-col gap-1.5">
+          <label for="cdn-url-input" class="text-xs font-medium text-zinc-300">Image CDN URL (Hack Club CDN / https://)</label>
+          <input id="cdn-url-input" type="url" placeholder="https://cdn.hackclub.com/..." class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="title-input" class="text-xs font-medium text-zinc-300">Title</label>
+            <input id="title-input" type="text" required maxlength="80" placeholder="e.g. Halftone Landmarks 018" class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="category-input" class="text-xs font-medium text-zinc-300">Category</label>
+            <select id="category-input" class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary">
+              <option value="halftone" selected>Halftone</option>
+              <option value="gradient">Gradient</option>
+              <option value="abstract">Abstract</option>
+              <option value="minimal">Minimal</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="aspect-input" class="text-xs font-medium text-zinc-300">Format</label>
+            <select id="aspect-input" class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary">
+              <option value="desktop" selected>Desktop (16:9)</option>
+              <option value="mobile">Mobile (9:16)</option>
+              <option value="pfp">PFP / Square</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="desc-input" class="text-xs font-medium text-zinc-300">Description (searchable on homepage)</label>
+          <textarea id="desc-input" rows="2" maxlength="300" placeholder="Describe style, colors, mood, or tags (e.g. purple halftone dots, dark minimal aesthetic, 4K)..." class="rounded-lg bg-dark-surface-container border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-dark-primary"></textarea>
+        </div>
+
+        <p id="form-error" class="hidden text-xs text-red-400"></p>
+
+        <div class="flex justify-end">
+          <button id="submit-btn" type="submit" class="px-6 py-2.5 rounded-full bg-dark-primary text-dark-on-primary text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity">
+            Publish Wallpaper
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Already Uploaded Images List -->
+    <section class="flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-xl text-white">Already Uploaded (<span id="uploaded-count">0</span>)</h2>
+        <button id="refresh-btn" type="button" class="text-xs text-zinc-400 hover:text-white transition-colors">Refresh</button>
+      </div>
+
+      <div id="uploaded-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated from /api/wallpapers -->
+      </div>
+      <p id="empty-msg" class="hidden text-sm text-zinc-400 py-8 text-center">No wallpapers uploaded yet. Upload one above!</p>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const cdnStatusText = document.getElementById('cdn-status-text');
+      const copyJsonBtn = document.getElementById('copy-json-btn');
+      const modeFileBtn = document.getElementById('mode-file-btn');
+      const modeUrlBtn = document.getElementById('mode-url-btn');
+      const fileInputWrap = document.getElementById('file-input-wrap');
+      const urlInputWrap = document.getElementById('url-input-wrap');
+      const fileInput = document.getElementById('file-input');
+      const cdnUrlInput = document.getElementById('cdn-url-input');
+      const dropzone = document.getElementById('dropzone');
+      const previewImg = document.getElementById('preview-img');
+      const fileLabel = document.getElementById('file-label');
+      const fileMeta = document.getElementById('file-meta');
+      const titleInput = document.getElementById('title-input');
+      const categoryInput = document.getElementById('category-input');
+      const aspectInput = document.getElementById('aspect-input');
+      const descInput = document.getElementById('desc-input');
+      const formError = document.getElementById('form-error');
+      const formStatus = document.getElementById('form-status');
+      const submitBtn = document.getElementById('submit-btn');
+      const uploadForm = document.getElementById('upload-form');
+      const uploadedList = document.getElementById('uploaded-list');
+      const uploadedCount = document.getElementById('uploaded-count');
+      const emptyMsg = document.getElementById('empty-msg');
+      const refreshBtn = document.getElementById('refresh-btn');
+
+      let mode = 'file';
+      let detectedWidth = 0;
+      let detectedHeight = 0;
+      let currentItems = [];
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch('/api/health');
+          const data = await res.json();
+          cdnStatusText.textContent = data.cdnEnabled
+            ? 'Connected to Hack Club CDN'
+            : 'Local storage mode (set HACKCLUB_CDN_KEY for Hack Club CDN)';
+        } catch {
+          cdnStatusText.textContent = 'Storage status unavailable';
+        }
+      }
+
+      function setMode(next) {
+        mode = next;
+        const isFile = mode === 'file';
+        fileInputWrap.classList.toggle('hidden', !isFile);
+        urlInputWrap.classList.toggle('hidden', isFile);
+        modeFileBtn.className = isFile
+          ? 'px-4 py-1.5 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold transition-colors'
+          : 'px-4 py-1.5 rounded-full text-zinc-400 hover:text-white text-xs font-medium transition-colors';
+        modeUrlBtn.className = !isFile
+          ? 'px-4 py-1.5 rounded-full bg-dark-primary text-dark-on-primary text-xs font-semibold transition-colors'
+          : 'px-4 py-1.5 rounded-full text-zinc-400 hover:text-white text-xs font-medium transition-colors';
+      }
+
+      modeFileBtn.addEventListener('click', () => setMode('file'));
+      modeUrlBtn.addEventListener('click', () => setMode('url'));
+
+      function handleFile(file) {
+        if (!file) return;
+        fileLabel.textContent = file.name;
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const url = ev.target && ev.target.result;
+          if (!url) return;
+          const img = new Image();
+          img.onload = () => {
+            detectedWidth = img.naturalWidth;
+            detectedHeight = img.naturalHeight;
+            fileMeta.textContent = `${detectedWidth} × ${detectedHeight} · ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+            if (detectedWidth === detectedHeight) aspectInput.value = 'pfp';
+            else if (detectedHeight > detectedWidth) aspectInput.value = 'mobile';
+            else aspectInput.value = 'desktop';
+          };
+          img.src = url;
+          previewImg.src = url;
+          previewImg.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-dark-primary');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-dark-primary');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files[0]) {
+          const dt = new DataTransfer();
+          dt.items.add(files[0]);
+          fileInput.files = dt.files;
+          handleFile(files[0]);
+        }
+      });
+
+      async function loadUploaded() {
+        try {
+          const res = await fetch('/api/wallpapers');
+          const data = await res.json();
+          currentItems = Array.isArray(data.wallpapers) ? data.wallpapers : [];
+          uploadedCount.textContent = String(currentItems.length);
+          emptyMsg.classList.toggle('hidden', currentItems.length > 0);
+          uploadedList.innerHTML = '';
+
+          currentItems.forEach((w) => {
+            const card = document.createElement('div');
+            card.className = 'rounded-xl overflow-hidden bg-dark-surface-container-low border border-white/10 flex flex-col';
+            const resText = w.width && w.height ? `${w.width} × ${w.height}` : 'Original';
+            card.innerHTML = `
+              <div class="relative h-40 bg-black/50 overflow-hidden">
+                <img src="${escapeHtml(w.url)}" alt="${escapeHtml(w.title)}" loading="lazy" class="w-full h-full object-cover">
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 font-code text-[11px] text-white">${escapeHtml(resText)}</span>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/70 text-[11px] text-zinc-200 capitalize">${escapeHtml(w.category)} · ${escapeHtml(w.aspect)}</span>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <h3 class="text-sm font-medium text-white truncate">${escapeHtml(w.title)}</h3>
+                  <p class="text-xs text-zinc-400 line-clamp-2 mt-1">${escapeHtml(w.description || 'No description')}</p>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
+                  <button type="button" class="copy-url-btn text-xs text-dark-primary hover:underline truncate">Copy URL</button>
+                  <button type="button" class="del-btn px-2.5 py-1 rounded-md bg-white/5 hover:bg-red-600/80 text-xs text-zinc-300 hover:text-white transition-colors">Delete</button>
+                </div>
+              </div>
+            `;
+
+            const copyBtn = card.querySelector('.copy-url-btn');
+            copyBtn.addEventListener('click', () => {
+              const fullUrl = w.url.startsWith('http') ? w.url : `${location.origin}${w.url}`;
+              navigator.clipboard.writeText(fullUrl).then(() => {
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => { copyBtn.textContent = 'Copy URL'; }, 1200);
+              });
+            });
+
+            const delBtn = card.querySelector('.del-btn');
+            let armed = false;
+            delBtn.addEventListener('click', async () => {
+              if (!armed) {
+                armed = true;
+                delBtn.textContent = 'Confirm?';
+                delBtn.classList.add('bg-red-600', 'text-white');
+                setTimeout(() => {
+                  armed = false;
+                  delBtn.textContent = 'Delete';
+                  delBtn.classList.remove('bg-red-600', 'text-white');
+                }, 2500);
+                return;
+              }
+              await fetch(`/api/wallpapers/${encodeURIComponent(w.id)}`, { method: 'DELETE' });
+              loadUploaded();
+            });
+
+            uploadedList.appendChild(card);
+          });
+        } catch {
+          // Ignore transient error
+        }
+      }
+
+      uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formError.classList.add('hidden');
+        formStatus.textContent = '';
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Publishing...';
+
+        try {
+          let res;
+          if (mode === 'file') {
+            if (!fileInput.files || !fileInput.files[0]) {
+              throw new Error('Please choose an image file first.');
+            }
+            const fd = new FormData();
+            fd.append('wallpaper', fileInput.files[0]);
+            fd.append('title', titleInput.value.trim());
+            fd.append('description', descInput.value.trim());
+            fd.append('category', categoryInput.value);
+            fd.append('aspect', aspectInput.value);
+            fd.append('width', String(detectedWidth));
+            fd.append('height', String(detectedHeight));
+            res = await fetch('/api/upload', { method: 'POST', body: fd });
+          } else {
+            res = await fetch('/api/wallpapers/url', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                url: cdnUrlInput.value.trim(),
+                title: titleInput.value.trim(),
+                description: descInput.value.trim(),
+                category: categoryInput.value,
+                aspect: aspectInput.value,
+              }),
+            });
+          }
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Upload failed.');
+
+          uploadForm.reset();
+          previewImg.src = '';
+          previewImg.classList.add('hidden');
+          fileLabel.textContent = 'Drop wallpaper here or click to browse';
+          fileMeta.textContent = 'PNG, JPG, WEBP, AVIF · up to 50MB';
+          detectedWidth = 0;
+          detectedHeight = 0;
+
+          formStatus.textContent = data.persisted
+            ? 'Published & saved!'
+            : 'Uploaded to CDN! (Use "Copy wallpapers.json" to sync to repo)';
+          if (!data.persisted && data.wallpaper) {
+            currentItems.unshift(data.wallpaper);
+          }
+          await loadUploaded();
+        } catch (err) {
+          formError.textContent = err.message || 'Upload failed.';
+          formError.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Publish Wallpaper';
+        }
+      });
+
+      copyJsonBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(JSON.stringify(currentItems, null, 2)).then(() => {
+          copyJsonBtn.textContent = 'Copied JSON!';
+          setTimeout(() => { copyJsonBtn.textContent = 'Copy wallpapers.json'; }, 1500);
+        });
+      });
+
+      refreshBtn.addEventListener('click', loadUploaded);
+
+      checkHealth();
+      loadUploaded();
+    })();
+  </script>
+</body>
+</html>

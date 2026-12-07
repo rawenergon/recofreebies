@@ -255,6 +255,12 @@ globalThis.tailwind.config = {
           <!-- Pre-uploaded wallpapers injected here -->
         </div>
 
+        <div id="load-more-wrap" class="hidden pt-6 flex justify-center">
+          <button id="load-more-btn" type="button" class="px-6 py-2.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-label text-label-lg transition-colors">
+            Load more
+          </button>
+        </div>
+
         <div id="empty-state" class="hidden py-20 text-center flex flex-col items-center gap-2">
           <p class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">No wallpapers match your filter</p>
           <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Try clearing your search or switching back to All.</p>

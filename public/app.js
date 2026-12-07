@@ -102,11 +102,16 @@
   const searchSimilarCount = document.getElementById('search-similar-count');
   const heroSearchClearBtn = document.getElementById('hero-search-clear-btn');
 
+  const PAGE_SIZE = 8;
   let allWallpapers = [];
   let activeCategory = 'all';
   let activeAspect = 'all';
   let searchQuery = '';
   let searchTabMode = 'relevant';
+  let visibleLimit = PAGE_SIZE;
+
+  const loadMoreWrap = document.getElementById('load-more-wrap');
+  const loadMoreBtn = document.getElementById('load-more-btn');
 
   function formatBytes(bytes) {
     if (!bytes) return '';
@@ -189,6 +194,7 @@
       const cat = (w.category || '').toLowerCase();
       const asp = (w.aspect || '').toLowerCase();
       const title = (w.title || '').toLowerCase();
+      const desc = (w.description || '').toLowerCase();
 
       const matchCat = activeCategory === 'all' || cat === activeCategory;
       const matchAspect =
@@ -198,17 +204,22 @@
       const matchSearch =
         !searchQuery ||
         title.includes(searchQuery) ||
+        desc.includes(searchQuery) ||
         cat.includes(searchQuery) ||
         asp.includes(searchQuery);
 
       return matchCat && matchAspect && matchSearch;
     });
 
+    const toShow = filtered.slice(0, visibleLimit);
     masonryGrid.innerHTML = '';
-    filtered.forEach((w) => {
+    toShow.forEach((w) => {
       masonryGrid.appendChild(buildPinCard(w));
     });
 
+    if (loadMoreWrap) {
+      loadMoreWrap.classList.toggle('hidden', filtered.length <= visibleLimit);
+    }
     if (emptyState) {
       emptyState.classList.toggle('hidden', filtered.length > 0);
     }
@@ -264,9 +275,17 @@
     }
   }
 
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', function () {
+        visibleLimit += PAGE_SIZE;
+        renderGallery();
+      });
+    }
+
   galleryTabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
       activeCategory = tab.getAttribute('data-filter') || 'all';
+      visibleLimit = PAGE_SIZE;
       galleryTabs.forEach(function (t) {
         t.setAttribute('aria-selected', 'false');
         t.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
@@ -282,6 +301,7 @@
   aspectPills.forEach(function (pill) {
     pill.addEventListener('click', function () {
       activeAspect = pill.getAttribute('data-aspect') || 'all';
+      visibleLimit = PAGE_SIZE;
       aspectPills.forEach(function (p) {
         p.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
         p.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
@@ -374,9 +394,10 @@
 
     const relevant = allWallpapers.filter((w) => {
       const title = (w.title || '').toLowerCase();
+      const desc = (w.description || '').toLowerCase();
       const cat = (w.category || '').toLowerCase();
       const asp = (w.aspect || '').toLowerCase();
-      return title.includes(searchQuery) || cat.includes(searchQuery) || asp.includes(searchQuery);
+      return title.includes(searchQuery) || desc.includes(searchQuery) || cat.includes(searchQuery) || asp.includes(searchQuery);
     });
 
     const relevantIds = new Set(relevant.map((w) => w.id));
@@ -470,7 +491,8 @@
     if (previewModalMeta) {
       const resText = w.width && w.height ? `${w.width} × ${w.height}` : 'Original';
       const sizeText = formatBytes(w.sizeBytes);
-      previewModalMeta.textContent = `${resText}${sizeText ? ` · ${sizeText}` : ''} · ${w.category}`;
+      const descText = w.description ? ` · ${w.description}` : '';
+      previewModalMeta.textContent = `${resText}${sizeText ? ` · ${sizeText}` : ''} · ${w.category}${descText}`;
     }
     if (previewModalImg) {
       previewModalImg.src = w.url;

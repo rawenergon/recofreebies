@@ -1,7 +1,9 @@
-// Node.js / Express — Freebise Pre-Uploaded Wallpaper & Background Server (Local + Vercel)
+// Node.js / Express — Freebise Wallpaper Server (Local + Vercel + Hack Club CDN)
 const express = require('express');
+const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3456;
@@ -14,6 +16,7 @@ const DB_PATH = path.join(DATA_DIR, 'wallpapers.json');
 const VIEWS_PATH = path.join(DATA_DIR, 'views.json');
 
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif']);
+const ALLOWED_MIMES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/avif']);
 let memoryViews = 1;
 
 function ensureDir(dir) {
@@ -43,8 +46,9 @@ function readWallpapers() {
 function writeWallpapers(items) {
   try {
     fs.writeFileSync(DB_PATH, JSON.stringify(items, null, 2), 'utf8');
+    return true;
   } catch {
-    // Ignore on read-only serverless filesystems
+    return false;
   }
 }
 
@@ -62,14 +66,17 @@ function incrementViews() {
   const next = readViews() + 1;
   memoryViews = next;
   try {
-    fs.writeFileSync(VIEWS_PATH, JSON.stringify({ views: next, updatedAt: new Date().toISOString() }, null, 2), 'utf8');
+    fs.writeFileSync(
+      VIEWS_PATH,
+      JSON.stringify({ views: next, updatedAt: new Date().toISOString() }, null, 2),
+      'utf8'
+    );
   } catch {
     // Ignore on read-only serverless filesystems
   }
   return next;
 }
 
-// Auto-discover any new images dj drops into public/wallpapers/
 function syncWallpapersCatalog() {
   const existing = readWallpapers();
   const byFilename = new Map(existing.map((w) => [w.filename, w]));
@@ -88,12 +95,11 @@ function syncWallpapersCatalog() {
     if (!byFilename.has(file)) {
       const stat = fs.statSync(path.join(WALLPAPERS_DIR, file));
       const base = path.parse(file).name;
-      const title = base
-        .replace(/[-_]+/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase());
-      existing.push({
+      const title = base.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      existing.unshift({
         id: base.toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
         title,
+        description: '',
         category: 'wallpaper',
         aspect: 'desktop',
         width: 0,
@@ -121,12 +127,50 @@ function syncWallpapersCatalog() {
   return valid;
 }
 
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_MIMES.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PNG, JPG, WEBP, and AVIF images are allowed.'));
+    }
+  },
+});
+
+async function uploadToHackClubCdn(buffer, originalName, mimeType) {
+  const apiKey = process.env.HACKCLUB_CDN_KEY;
+  if (!apiKey) return null;
+
+  const form = new FormData();
+  form.append('file', new Blob([buffer], { type: mimeType }), originalName);
+
+  const res = await fetch('https://cdn.hackclub.com/api/v4/upload', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}` },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Hack Club CDN upload failed (${res.status}): ${text}`);
+  }
+  const data = await res.json();
+  return data.url || data.deployedUrl || data.file_url || null;
+}
+
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
 
+// Hidden upload page route
+app.get('/upload', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'upload.html'));
+});
+
 app.get('/api/health', (_req, res) => {
   const items = syncWallpapersCatalog();
-  res.json({ ok: true, count: items.length, views: readViews() });
+  res.json({ ok: true, count: items.length, views: readViews(), cdnEnabled: Boolean(process.env.HACKCLUB_CDN_KEY) });
 });
 
 app.get('/api/views', (_req, res) => {
@@ -159,12 +203,129 @@ app.get('/api/wallpapers', (req, res) => {
     items = items.filter(
       (w) =>
         (w.title || '').toLowerCase().includes(q) ||
+        (w.description || '').toLowerCase().includes(q) ||
         (w.category || '').toLowerCase().includes(q) ||
         (w.aspect || '').toLowerCase().includes(q)
     );
   }
 
   res.json({ wallpapers: items });
+});
+
+app.post('/api/upload', upload.single('wallpaper'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No image file provided.' });
+    }
+
+    const title =
+      (req.body.title || '').toString().trim() ||
+      path.parse(req.file.originalname).name ||
+      'Untitled Wallpaper';
+    const description = (req.body.description || '').toString().trim().slice(0, 300);
+    const category = (req.body.category || 'halftone').toString().trim().toLowerCase();
+    const aspect = (req.body.aspect || 'desktop').toString().trim().toLowerCase();
+    const width = Number.parseInt(req.body.width, 10) || 0;
+    const height = Number.parseInt(req.body.height, 10) || 0;
+
+    const ext = path.extname(req.file.originalname).toLowerCase() || '.png';
+    const safeExt = IMAGE_EXTS.has(ext) ? ext : '.png';
+    const safeFile = `freebise-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${safeExt}`;
+
+    let url = await uploadToHackClubCdn(req.file.buffer, req.file.originalname, req.file.mimetype);
+    if (!url) {
+      try {
+        fs.writeFileSync(path.join(WALLPAPERS_DIR, safeFile), req.file.buffer);
+        url = `/wallpapers/${safeFile}`;
+      } catch {
+        return res.status(500).json({
+          error: 'Filesystem is read-only. Set HACKCLUB_CDN_KEY in Vercel env to upload directly to CDN.',
+        });
+      }
+    }
+
+    const entry = {
+      id: crypto.randomUUID(),
+      title: title.slice(0, 80),
+      description,
+      category: ['halftone', 'gradient', 'abstract', 'minimal', 'wallpaper'].includes(category) ? category : 'wallpaper',
+      aspect: ['desktop', 'mobile', 'pfp', 'portrait', 'square'].includes(aspect) ? aspect : 'desktop',
+      width,
+      height,
+      sizeBytes: req.file.size,
+      mimeType: req.file.mimetype,
+      filename: safeFile,
+      url,
+      downloads: 0,
+      createdAt: new Date().toISOString(),
+    };
+
+    const items = syncWallpapersCatalog();
+    items.unshift(entry);
+    const persisted = writeWallpapers(items);
+
+    return res.status(201).json({ wallpaper: entry, persisted });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Upload failed.' });
+  }
+});
+
+app.post('/api/wallpapers/url', (req, res) => {
+  const url = (req.body.url || '').toString().trim();
+  if (!/^https?:\/\//i.test(url)) {
+    return res.status(400).json({ error: 'Valid https:// image URL is required.' });
+  }
+
+  const title = (req.body.title || '').toString().trim() || 'Untitled Wallpaper';
+  const description = (req.body.description || '').toString().trim().slice(0, 300);
+  const category = (req.body.category || 'halftone').toString().trim().toLowerCase();
+  const aspect = (req.body.aspect || 'desktop').toString().trim().toLowerCase();
+  const width = Number.parseInt(req.body.width, 10) || 0;
+  const height = Number.parseInt(req.body.height, 10) || 0;
+
+  const entry = {
+    id: crypto.randomUUID(),
+    title: title.slice(0, 80),
+    description,
+    category: ['halftone', 'gradient', 'abstract', 'minimal', 'wallpaper'].includes(category) ? category : 'wallpaper',
+    aspect: ['desktop', 'mobile', 'pfp', 'portrait', 'square'].includes(aspect) ? aspect : 'desktop',
+    width,
+    height,
+    sizeBytes: 0,
+    mimeType: 'image/png',
+    filename: path.basename(url.split('?')[0]) || 'wallpaper.png',
+    url,
+    downloads: 0,
+    createdAt: new Date().toISOString(),
+  };
+
+  const items = syncWallpapersCatalog();
+  items.unshift(entry);
+  const persisted = writeWallpapers(items);
+
+  return res.status(201).json({ wallpaper: entry, persisted });
+});
+
+app.delete('/api/wallpapers/:id', (req, res) => {
+  const items = syncWallpapersCatalog();
+  const idx = items.findIndex((w) => w.id === req.params.id);
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Wallpaper not found.' });
+  }
+
+  const [removed] = items.splice(idx, 1);
+  const persisted = writeWallpapers(items);
+
+  if (removed.filename) {
+    const filePath = path.join(WALLPAPERS_DIR, path.basename(removed.filename));
+    try {
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    } catch {
+      // Ignore on read-only FS
+    }
+  }
+
+  return res.json({ ok: true, id: removed.id, persisted });
 });
 
 app.get('/api/wallpapers/:id/download', (req, res) => {
@@ -195,6 +356,16 @@ app.get('/api/wallpapers/:id/download', (req, res) => {
   }
 
   return res.download(filePath, `${slug}${ext}`);
+});
+
+app.use((err, _req, res, _next) => {
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ error: err.message });
+  }
+  if (err) {
+    return res.status(400).json({ error: err.message || 'Upload failed.' });
+  }
+  return res.status(500).json({ error: 'Internal server error.' });
 });
 
 if (require.main === module) {
