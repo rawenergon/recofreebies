@@ -133,7 +133,7 @@ globalThis.tailwind.config = {
           <kbd class="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-sm bg-light-surface-container-high dark:bg-white/10 border border-light-outline-variant dark:border-white/10 font-code text-code-md text-light-on-surface-variant dark:text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
         </div>
 
-        <!-- Real Stats Row (Views + Wallpapers, Zero Sponsors) -->
+        <!-- Real Stats Row (Views + Wallpapers) -->
         <div class="flex flex-wrap items-center justify-center gap-5 text-[13px] text-light-on-surface-variant dark:text-zinc-400">
           <span class="inline-flex items-center gap-1.5 tabular-nums">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-light-primary dark:text-dark-primary" aria-hidden="true">
@@ -151,6 +151,22 @@ globalThis.tailwind.config = {
             </svg>
             <span id="site-wallpapers-count">—</span> wallpapers
           </span>
+        </div>
+
+        <!-- 4-Slot Dashed Skeleton Sponsor Strip -->
+        <div class="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 border-y border-dashed border-light-outline-variant/60 dark:border-white/15 divide-x divide-dashed divide-light-outline-variant/60 dark:divide-white/15">
+          <div class="h-12 flex items-center justify-center font-body text-[12px] text-light-on-surface-variant/60 dark:text-zinc-500 hover:text-light-on-surface dark:hover:text-zinc-300 hover:bg-light-surface-container-low/40 dark:hover:bg-white/[0.03] transition-colors select-none">
+            + sponsor
+          </div>
+          <div class="h-12 flex items-center justify-center font-body text-[12px] text-light-on-surface-variant/60 dark:text-zinc-500 hover:text-light-on-surface dark:hover:text-zinc-300 hover:bg-light-surface-container-low/40 dark:hover:bg-white/[0.03] transition-colors select-none">
+            + sponsor
+          </div>
+          <div class="h-12 flex items-center justify-center font-body text-[12px] text-light-on-surface-variant/60 dark:text-zinc-500 hover:text-light-on-surface dark:hover:text-zinc-300 hover:bg-light-surface-container-low/40 dark:hover:bg-white/[0.03] transition-colors select-none border-t sm:border-t-0 border-dashed border-light-outline-variant/60 dark:border-white/15">
+            + sponsor
+          </div>
+          <div class="h-12 flex items-center justify-center font-body text-[12px] text-light-on-surface-variant/60 dark:text-zinc-500 hover:text-light-on-surface dark:hover:text-zinc-300 hover:bg-light-surface-container-low/40 dark:hover:bg-white/[0.03] transition-colors select-none border-t sm:border-t-0 border-dashed border-light-outline-variant/60 dark:border-white/15">
+            + sponsor
+          </div>
         </div>
       </div>
     </section>
