@@ -239,6 +239,11 @@ app.get('/upload', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'upload.html'));
 });
 
+// Pinterest-style individual pin page route
+app.get('/pin/:id', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
+
 app.get('/api/health', async (_req, res) => {
   const items = await getCatalog();
   res.json({

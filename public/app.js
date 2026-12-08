@@ -165,6 +165,135 @@
     }
   }
 
+  // Pin Page Elements
+  const heroSection = document.getElementById('top');
+  const mainGallery = document.getElementById('gallery');
+  const pinPage = document.getElementById('pin-page');
+  const pinBackBtn = document.getElementById('pin-back-btn');
+  const pinPageImg = document.getElementById('pin-page-img');
+  const pinPageTitle = document.getElementById('pin-page-title');
+  const pinPageDesc = document.getElementById('pin-page-desc');
+  const pinPageTags = document.getElementById('pin-page-tags');
+  const pinShareBtn = document.getElementById('pin-share-btn');
+  const pinShareLabel = document.getElementById('pin-share-label');
+  const pinDownloadBtn = document.getElementById('pin-download-btn');
+  const pinInfoToggle = document.getElementById('pin-info-toggle');
+  const pinInfoPanel = document.getElementById('pin-info-panel');
+  const pinInfoRes = document.getElementById('pin-info-res');
+  const pinInfoAspect = document.getElementById('pin-info-aspect');
+  const pinInfoCat = document.getElementById('pin-info-cat');
+  const pinInfoSize = document.getElementById('pin-info-size');
+  const pinRelatedGrid = document.getElementById('pin-related-grid');
+
+  async function shareWallpaper(w, labelEl) {
+    if (!w) return;
+    const shareUrl = `${window.location.origin}/pin/${encodeURIComponent(w.id)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${w.title} — Freebise`, url: shareUrl });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      if (labelEl) {
+        const prev = labelEl.textContent;
+        labelEl.textContent = 'Copied!';
+        setTimeout(() => { labelEl.textContent = prev; }, 1500);
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  function openPinPage(w, skipPush) {
+    if (!w || !pinPage) return;
+    currentPreviewItem = w;
+
+    if (heroSection) heroSection.classList.add('hidden');
+    if (mainGallery) mainGallery.classList.add('hidden');
+    pinPage.classList.remove('hidden');
+    pinPage.classList.add('flex');
+
+    if (pinPageImg) {
+      pinPageImg.src = w.url;
+      pinPageImg.alt = w.title || 'Wallpaper';
+    }
+    if (pinPageTitle) pinPageTitle.textContent = w.title || 'Untitled Wallpaper';
+    if (pinPageDesc) pinPageDesc.textContent = w.description || 'Curated high-resolution background ready to download free.';
+
+    const resText = w.width && w.height ? `${w.width} × ${w.height}` : 'Original';
+    if (pinInfoRes) pinInfoRes.textContent = resText;
+    if (pinInfoAspect) pinInfoAspect.textContent = w.aspect || 'desktop';
+    if (pinInfoCat) pinInfoCat.textContent = w.category || 'wallpaper';
+    if (pinInfoSize) pinInfoSize.textContent = formatBytes(w.sizeBytes) || 'Original';
+
+    if (pinPageTags) {
+      pinPageTags.innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-xs capitalize text-light-on-surface dark:text-zinc-200">${escapeHtml(w.category || 'wallpaper')}</span>
+        <span class="px-3 py-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-xs capitalize text-light-on-surface dark:text-zinc-200">${escapeHtml(w.aspect || 'desktop')}</span>
+      `;
+    }
+
+    if (pinRelatedGrid) {
+      pinRelatedGrid.innerHTML = '';
+      const related = allWallpapers
+        .filter((item) => item.id !== w.id)
+        .sort((a, b) => {
+          const aMatch = (a.category || '') === (w.category || '') ? 1 : 0;
+          const bMatch = (b.category || '') === (w.category || '') ? 1 : 0;
+          return bMatch - aMatch;
+        })
+        .slice(0, 12);
+      related.forEach((item) => pinRelatedGrid.appendChild(buildPinCard(item)));
+    }
+
+    if (!skipPush) {
+      history.pushState({ pinId: w.id }, '', `/pin/${encodeURIComponent(w.id)}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closePinPage(skipPush) {
+    if (!pinPage) return;
+    pinPage.classList.add('hidden');
+    pinPage.classList.remove('flex');
+    if (heroSection) heroSection.classList.remove('hidden');
+    if (mainGallery) mainGallery.classList.remove('hidden');
+    if (!skipPush) {
+      history.pushState({}, '', '/');
+    }
+  }
+
+  if (pinBackBtn) {
+    pinBackBtn.addEventListener('click', () => closePinPage(false));
+  }
+  if (pinShareBtn) {
+    pinShareBtn.addEventListener('click', () => shareWallpaper(currentPreviewItem, pinShareLabel));
+  }
+  if (pinDownloadBtn) {
+    pinDownloadBtn.addEventListener('click', () => triggerDownload(currentPreviewItem, pinDownloadBtn));
+  }
+  if (pinInfoToggle && pinInfoPanel) {
+    pinInfoToggle.addEventListener('click', () => {
+      const hidden = pinInfoPanel.classList.toggle('hidden');
+      pinInfoToggle.setAttribute('aria-expanded', String(!hidden));
+    });
+  }
+
+  window.addEventListener('popstate', () => {
+    const m = window.location.pathname.match(/^\/pin\/([^/]+)/);
+    if (m) {
+      const id = decodeURIComponent(m[1]);
+      const found = allWallpapers.find((w) => w.id === id);
+      if (found) openPinPage(found, true);
+    } else {
+      closePinPage(true);
+    }
+  });
+
   function buildPinCard(w) {
     const card = document.createElement('article');
     card.className = 'break-inside-avoid mb-3 sm:mb-5 rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant group cursor-pointer transition-transform duration-150 hover:-translate-y-0.5';
@@ -189,20 +318,28 @@
           <span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm font-label text-label-sm text-white capitalize">${escapeHtml(w.category || 'wallpaper')}</span>
         </div>
       </div>
-      <div class="px-2.5 py-2 sm:px-3.5 sm:py-3 flex items-center justify-between gap-1.5">
-        <h3 class="font-title text-[13px] sm:text-title-md text-light-on-surface dark:text-dark-on-surface truncate">${escapeHtml(w.title)}</h3>
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" aria-label="Info for ${escapeHtml(w.title)}" title="Info" class="pin-info-btn p-1.5 sm:p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <div class="px-2.5 py-2 sm:px-3.5 sm:py-3 flex items-center justify-between gap-1">
+        <h3 class="font-title text-[12px] sm:text-title-md text-light-on-surface dark:text-dark-on-surface truncate">${escapeHtml(w.title)}</h3>
+        <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <button type="button" aria-label="Share ${escapeHtml(w.title)}" title="Share" class="pin-share-btn p-1.5 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"></path>
+            </svg>
+          </button>
+          <button type="button" aria-label="Download ${escapeHtml(w.title)}" title="Download" class="pin-download-btn p-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
+              <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
+            </svg>
+          </button>
+          <button type="button" aria-label="Info for ${escapeHtml(w.title)}" title="Info" class="pin-info-btn p-1.5 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <circle cx="12" cy="5" r="2"></circle>
               <circle cx="12" cy="12" r="2"></circle>
               <circle cx="12" cy="19" r="2"></circle>
-            </svg>
-          </button>
-          <button type="button" aria-label="Download ${escapeHtml(w.title)}" title="Download" class="pin-download-btn p-1.5 sm:p-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary transition-colors">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
-              <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
             </svg>
           </button>
         </div>
@@ -224,6 +361,14 @@
       }
     }
 
+    const shareBtn = card.querySelector('.pin-share-btn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        shareWallpaper(w);
+      });
+    }
+
     const dlBtn = card.querySelector('.pin-download-btn');
     if (dlBtn) {
       dlBtn.addEventListener('click', function (e) {
@@ -233,7 +378,7 @@
     }
 
     card.addEventListener('click', function () {
-      openPreviewModal(w);
+      openPinPage(w, false);
     });
 
     return card;
@@ -354,6 +499,11 @@
       const data = await res.json();
       allWallpapers = Array.isArray(data.wallpapers) ? data.wallpapers : [];
       renderGallery();
+      const pinMatch = window.location.pathname.match(/^\/pin\/([^/]+)/);
+      if (pinMatch) {
+        const targetPin = allWallpapers.find((w) => w.id === decodeURIComponent(pinMatch[1]));
+        if (targetPin) openPinPage(targetPin, true);
+      }
     } catch {
       if (galleryCountLabel) {
         galleryCountLabel.textContent = 'Could not load wallpapers';
@@ -430,7 +580,7 @@
     }
 
     card.addEventListener('click', function () {
-      openPreviewModal(w);
+      openPinPage(w, false);
     });
 
     return card;
