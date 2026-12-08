@@ -280,14 +280,14 @@ globalThis.tailwind.config = {
         </button>
       </div>
 
-      <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        <!-- Left Image Stage -->
-        <div class="lg:col-span-7 bg-dark-surface-container-lowest flex items-center justify-center p-4 sm:p-6 min-h-[300px] max-h-[78vh]">
-          <img id="pin-page-img" src="" alt="" class="max-w-full max-h-[72vh] object-contain rounded-xl">
+      <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden flex flex-col lg:flex-row items-stretch">
+        <!-- Left Image Stage (hugs image aspect ratio, zero black bars) -->
+        <div class="lg:w-auto lg:max-w-[58%] shrink-0 flex items-center justify-center bg-transparent">
+          <img id="pin-page-img" src="" alt="" class="w-full lg:w-auto lg:max-w-full max-h-[82vh] h-auto object-contain block">
         </div>
 
         <!-- Right Details & Three Action Buttons (Share, Download, Info) -->
-        <div class="lg:col-span-5 p-5 sm:p-8 flex flex-col justify-between gap-6">
+        <div class="flex-1 min-w-[280px] p-5 sm:p-8 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-l border-light-outline-variant/60 dark:border-white/10">
           <div class="flex flex-col gap-5">
             <!-- 3 Action Buttons: Share, Download, Info -->
             <div class="flex flex-wrap items-center gap-2.5">

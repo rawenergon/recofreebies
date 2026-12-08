@@ -310,9 +310,9 @@
     const ratioClass = aspectHints[(w.aspect || '').toLowerCase()] || 'aspect-[4/3]';
 
     card.innerHTML = `
-      <div class="relative overflow-hidden bg-light-surface-container-high dark:bg-dark-surface-container-high ${ratioClass}">
+      <div class="pin-media-wrap relative overflow-hidden bg-light-surface-container-high dark:bg-dark-surface-container-high ${ratioClass}">
         <div class="img-skeleton absolute inset-0 animate-pulse bg-light-surface-container-highest dark:bg-dark-surface-container-highest"></div>
-        <img src="${escapeHtml(w.url)}" alt="${escapeHtml(w.title)}" loading="lazy" class="relative z-10 w-full h-full block object-cover opacity-0 transition-all duration-300 group-hover:scale-[1.03]">
+        <img src="${escapeHtml(w.url)}" alt="${escapeHtml(w.title)}" loading="lazy" class="relative z-10 w-full h-auto block opacity-0 transition-all duration-300 group-hover:scale-[1.03]">
         <div class="absolute inset-0 z-20 bg-gradient-to-t from-black/60 via-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-start justify-between p-3">
           <span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm font-code text-code-md text-white">${escapeHtml(resText)}</span>
           <span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm font-label text-label-sm text-white capitalize">${escapeHtml(w.category || 'wallpaper')}</span>
@@ -346,11 +346,13 @@
       </div>
     `;
 
+    const mediaWrap = card.querySelector('.pin-media-wrap');
     const imgEl = card.querySelector('img');
     const skelEl = card.querySelector('.img-skeleton');
     if (imgEl) {
       const reveal = function () {
         imgEl.classList.remove('opacity-0');
+        if (mediaWrap && ratioClass) mediaWrap.classList.remove(ratioClass);
         if (skelEl) skelEl.remove();
       };
       if (imgEl.complete) {
