@@ -127,9 +127,47 @@
       .replace(/"/g, '&quot;');
   }
 
+  let currentPreviewItem = null;
+
+  async function triggerDownload(w, btnEl) {
+    if (!w) return;
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.classList.add('opacity-50');
+    }
+    try {
+      const res = await fetch(`/api/wallpapers/${encodeURIComponent(w.id)}/download`);
+      if (!res.ok) throw new Error('Download failed');
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const slug = (w.title || 'freebise-wallpaper')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'freebise-wallpaper';
+      const extMatch = (w.filename || w.url || '').match(/\.(png|jpe?g|webp|avif)(?:\?|$)/i);
+      const ext = extMatch ? `.${extMatch[1].toLowerCase()}` : '.png';
+
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `${slug}${ext}`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    } catch {
+      window.location.assign(`/api/wallpapers/${encodeURIComponent(w.id)}/download`);
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.classList.remove('opacity-50');
+      }
+    }
+  }
+
   function buildPinCard(w) {
     const card = document.createElement('article');
-    card.className = 'break-inside-avoid mb-5 rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant group cursor-pointer transition-transform duration-150 hover:-translate-y-0.5';
+    card.className = 'break-inside-avoid mb-3 sm:mb-5 rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant group cursor-pointer transition-transform duration-150 hover:-translate-y-0.5';
 
     const resText = w.width && w.height ? `${w.width} × ${w.height}` : 'Original';
 
@@ -151,14 +189,23 @@
           <span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm font-label text-label-sm text-white capitalize">${escapeHtml(w.category || 'wallpaper')}</span>
         </div>
       </div>
-      <div class="px-3.5 py-3 flex items-center justify-between gap-2">
-        <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">${escapeHtml(w.title)}</h3>
-        <a href="/api/wallpapers/${encodeURIComponent(w.id)}/download" download aria-label="Download ${escapeHtml(w.title)}" class="pin-download-btn p-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary transition-colors shrink-0">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
-            <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
-          </svg>
-        </a>
+      <div class="px-2.5 py-2 sm:px-3.5 sm:py-3 flex items-center justify-between gap-1.5">
+        <h3 class="font-title text-[13px] sm:text-title-md text-light-on-surface dark:text-dark-on-surface truncate">${escapeHtml(w.title)}</h3>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" aria-label="Info for ${escapeHtml(w.title)}" title="Info" class="pin-info-btn p-1.5 sm:p-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="5" r="2"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+              <circle cx="12" cy="19" r="2"></circle>
+            </svg>
+          </button>
+          <button type="button" aria-label="Download ${escapeHtml(w.title)}" title="Download" class="pin-download-btn p-1.5 sm:p-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary transition-colors">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
+              <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
+            </svg>
+          </button>
+        </div>
       </div>
     `;
 
@@ -177,10 +224,15 @@
       }
     }
 
-    card.addEventListener('click', function (e) {
-      if (e.target.closest('.pin-download-btn')) {
-        return;
-      }
+    const dlBtn = card.querySelector('.pin-download-btn');
+    if (dlBtn) {
+      dlBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        triggerDownload(w, dlBtn);
+      });
+    }
+
+    card.addEventListener('click', function () {
       openPreviewModal(w);
     });
 
@@ -360,32 +412,24 @@
           <h3 class="font-title text-[14px] font-medium text-white truncate">${escapeHtml(w.title)}</h3>
           <p class="font-body text-[12px] text-zinc-400 capitalize truncate">${escapeHtml(w.category || 'wallpaper')} · ${escapeHtml(resText)}</p>
         </div>
-        <a href="/api/wallpapers/${encodeURIComponent(w.id)}/download" download aria-label="Download ${escapeHtml(w.title)}" class="pin-download-btn p-2 rounded-full bg-white/10 text-zinc-200 hover:bg-dark-primary hover:text-dark-on-primary transition-colors shrink-0">
+        <button type="button" aria-label="Download ${escapeHtml(w.title)}" class="pin-download-btn p-2 rounded-full bg-white/10 text-zinc-200 hover:bg-dark-primary hover:text-dark-on-primary transition-colors shrink-0">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
             <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
           </svg>
-        </a>
+        </button>
       </div>
     `;
 
-    const imgEl = card.querySelector('img');
-    const skelEl = card.querySelector('.img-skeleton');
-    if (imgEl) {
-      const reveal = function () {
-        imgEl.classList.remove('opacity-0');
-        if (skelEl) skelEl.remove();
-      };
-      if (imgEl.complete) {
-        reveal();
-      } else {
-        imgEl.addEventListener('load', reveal, { once: true });
-        imgEl.addEventListener('error', reveal, { once: true });
-      }
+    const dlBtn = card.querySelector('.pin-download-btn');
+    if (dlBtn) {
+      dlBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        triggerDownload(w, dlBtn);
+      });
     }
 
-    card.addEventListener('click', function (e) {
-      if (e.target.closest('.pin-download-btn')) return;
+    card.addEventListener('click', function () {
       openPreviewModal(w);
     });
 
@@ -519,6 +563,7 @@
 
   function openPreviewModal(w) {
     if (!previewModal) return;
+    currentPreviewItem = w;
     if (previewModalTitle) previewModalTitle.textContent = w.title || 'Wallpaper';
     if (previewModalMeta) {
       const resText = w.width && w.height ? `${w.width} × ${w.height}` : 'Original';
@@ -530,10 +575,15 @@
       previewModalImg.src = w.url;
       previewModalImg.alt = w.title || 'Wallpaper preview';
     }
-    if (previewModalDownload) {
-      previewModalDownload.href = `/api/wallpapers/${encodeURIComponent(w.id)}/download`;
-    }
     previewModal.classList.remove('hidden');
+  }
+
+  if (previewModalDownload) {
+    previewModalDownload.addEventListener('click', function () {
+      if (currentPreviewItem) {
+        triggerDownload(currentPreviewItem, previewModalDownload);
+      }
+    });
   }
 
   function closePreviewModal() {

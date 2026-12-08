@@ -249,9 +249,9 @@ globalThis.tailwind.config = {
         </div>
       </section>
 
-      <!-- Pinterest-Style Masonry Grid -->
+      <!-- Pinterest-Style Masonry Grid (2-col on mobile, 3-4 col on desktop) -->
       <section aria-label="Wallpaper Masonry Feed">
-        <div id="masonry-grid" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5">
+        <div id="masonry-grid" class="columns-2 md:columns-3 xl:columns-4 gap-3 sm:gap-5">
           <!-- Pre-uploaded wallpapers injected here -->
         </div>
 
@@ -348,13 +348,13 @@ globalThis.tailwind.config = {
           <span id="preview-modal-meta" class="font-code text-code-md text-dark-on-surface-variant"></span>
         </div>
         <div class="flex items-center gap-gutter-sm shrink-0">
-          <a id="preview-modal-download" href="#" download class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-dark-primary text-dark-on-primary hover:opacity-90 font-label text-label-lg transition-opacity">
+          <button id="preview-modal-download" type="button" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-dark-primary text-dark-on-primary hover:opacity-90 font-label text-label-lg transition-opacity">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 4v11m0 0l-4-4m4 4l4-4"></path>
               <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
             </svg>
             <span>Download Free</span>
-          </a>
+          </button>
           <button id="close-preview-modal" type="button" aria-label="Close preview" class="p-2 rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-high transition-colors">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 6L6 18M6 6l12 12"></path>
