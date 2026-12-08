@@ -366,6 +366,54 @@
         }
       }
 
+      async function safeJson(res) {
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch {
+          if (res.status === 413) {
+            throw new Error('File exceeds Vercel 4.5 MB upload limit. Use Bulk CDN URLs or smaller file.');
+          }
+          throw new Error(text ? text.slice(0, 140) : `HTTP ${res.status}`);
+        }
+      }
+
+      async function prepareUploadFile(file) {
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (isLocal || file.size <= 4.1 * 1024 * 1024) return file;
+
+        // Re-encode oversized (>4.1 MB) image to high-quality WEBP so it passes Vercel's 4.5 MB limit
+        return new Promise((resolve) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(
+              (blob) => {
+                if (blob && blob.size <= 4.3 * 1024 * 1024) {
+                  const webpName = file.name.replace(/\.[^/.]+$/, '') + '.webp';
+                  resolve(new File([blob], webpName, { type: 'image/webp' }));
+                } else {
+                  resolve(file);
+                }
+              },
+              'image/webp',
+              0.92
+            );
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(file);
+          };
+          img.src = url;
+        });
+      }
+
       uploadForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         formError.classList.add('hidden');
@@ -385,8 +433,9 @@
             for (let i = 0; i < queuedFiles.length; i++) {
               const item = queuedFiles[i];
               submitBtn.textContent = `Uploading ${i + 1}/${queuedFiles.length}...`;
+              const uploadFile = await prepareUploadFile(item.file);
               const fd = new FormData();
-              fd.append('wallpaper', item.file);
+              fd.append('wallpaper', uploadFile);
               fd.append('title', item.title.trim() || item.file.name);
               fd.append('description', item.description.trim());
               fd.append('category', sharedCategory);
@@ -395,7 +444,7 @@
               fd.append('height', String(item.height));
 
               const res = await fetch('/api/upload?defer=1', { method: 'POST', body: fd });
-              const data = await res.json();
+              const data = await safeJson(res);
               if (!res.ok) throw new Error(data.error || `Failed on ${item.file.name}`);
               uploadedEntries.push(data.wallpaper);
             }
@@ -406,7 +455,7 @@
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ entries: uploadedEntries }),
             });
-            const batchData = await batchRes.json();
+            const batchData = await safeJson(batchRes);
             if (!batchRes.ok) throw new Error(batchData.error || 'Batch save failed.');
 
             queuedFiles = [];
